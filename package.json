@@ -18,7 +18,12 @@
     "astro": "astro",
     "placeholders": "tsx scripts/gen-placeholders.ts",
     "fetch:photos": "tsx scripts/fetch-photos.ts",
-    "fonts:vendor": "tsx scripts/vendor-fonts.ts"
+    "fonts:vendor": "tsx scripts/vendor-fonts.ts",
+    "icons": "tsx scripts/gen-icons.ts",
+    "shots": "tsx scripts/screenshots.ts",
+    "lighthouse": "tsx scripts/lighthouse.ts",
+    "verify": "tsx scripts/verify-site.ts",
+    "contrast": "tsx scripts/check-contrast.ts"
   },
   "dependencies": {
     "astro": "7.2.4",
@@ -30,6 +35,8 @@
     "@fontsource-variable/figtree": "^5.2.8",
     "@fontsource-variable/fraunces": "^5.2.8",
     "@tailwindcss/vite": "4.3.3",
+    "lighthouse": "13.4.1",
+    "playwright-core": "1.58.0",
     "sharp": "^0.34.5",
     "tailwindcss": "4.3.3",
     "tsx": "^4.20.6",

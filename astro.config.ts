@@ -98,8 +98,14 @@ export default defineConfig({
   image: {
     // Todas las imagenes son locales (`src/assets/images/`), asi que el build es
     // hermetico: no depende de una red externa.
-    layout: 'constrained',
-    responsiveStyles: true,
+    //
+    // `layout: 'none'` a proposito: los layouts responsivos de Astro inyectan sus
+    // propios estilos de tamano, que pelean con las clases de aspecto de los
+    // componentes. Aqui cada imagen declara su relacion de aspecto en el markup
+    // (`aspect-3/2`, `object-cover`), que ya evita el layout shift, y asi hay una
+    // sola fuente de verdad para el tamano.
+    layout: 'none',
+    responsiveStyles: false,
   },
 
   vite: {

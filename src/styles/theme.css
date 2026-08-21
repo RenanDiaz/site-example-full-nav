@@ -1,0 +1,139 @@
+/**
+ * IDENTIDAD VISUAL DEL SITIO
+ * ==========================
+ *
+ * Este es el unico archivo que hay que tocar para cambiarle la cara al sitio
+ * entero. Colores, tipografia, escala de texto, espaciado, bordes y sombras:
+ * todo son tokens. Ningun componente tiene un color ni un tamano suelto.
+ *
+ * Los tokens estan conectados a Tailwind con `@theme`, asi que cada uno genera
+ * su utilidad: `--color-primary` da `bg-primary` y `text-primary`,
+ * `--text-h1` da `text-h1`, `--spacing-section` da `py-section`.
+ *
+ * Al arrancar un cliente nuevo: cambie los siete colores de la primera seccion y
+ * las dos familias tipograficas. Eso alcanza. Ver README > "Cambiar la identidad
+ * visual".
+ *
+ * Los colores van en oklch porque su eje de luminosidad es perceptualmente
+ * uniforme: subir o bajar el primer numero aclara u oscurece de forma predecible
+ * sin desviar el tono, que es lo que hace facil mantener el contraste AA.
+ * `pnpm exec tsx scripts/check-contrast.ts` verifica los pares de esta paleta.
+ */
+
+@theme {
+  /* ------------------------------------------------------------------ */
+  /* COLOR — lo primero que se cambia para un cliente nuevo             */
+  /* ------------------------------------------------------------------ */
+
+  /* Ladrillo profundo. Titulos, enlaces, botones principales.
+     Pasa AA sobre `surface` y sobre `surface-raised`. */
+  --color-primary: oklch(0.44 0.125 32);
+
+  /* Version aclarada del primario. Solo para hover y detalles graficos:
+     NO pasa AA como texto sobre fondo claro. */
+  --color-primary-soft: oklch(0.58 0.115 34);
+
+  /* Azafran tostado. Ornamento: filetes, numeracion, subrayados.
+     NO usar como texto sobre fondo claro, no pasa AA. Sobre `surface-deep` si. */
+  --color-accent: oklch(0.74 0.13 68);
+
+  /* Blanco calido. Fondo general del sitio. */
+  --color-surface: oklch(0.972 0.011 76);
+
+  /* Casi blanco. Tarjetas y bloques que se levantan del fondo. */
+  --color-surface-raised: oklch(0.995 0.004 90);
+
+  /* Espresso. Franjas oscuras: barra de confianza, footer, llamado final. */
+  --color-surface-deep: oklch(0.245 0.028 44);
+
+  /* Marron casi negro. Todo el texto de lectura. */
+  --color-text: oklch(0.225 0.021 40);
+
+  /* Texto secundario: bajadas, pies de foto, metadatos.
+     Verificado AA sobre `surface` y `surface-raised`. */
+  --color-muted: oklch(0.455 0.019 44);
+
+  /* Texto sobre fondos oscuros. */
+  --color-on-deep: oklch(0.955 0.012 80);
+  --color-on-deep-muted: oklch(0.79 0.018 70);
+
+  /* Texto sobre el primario (botones). */
+  --color-on-primary: oklch(0.985 0.006 85);
+
+  /* Filetes y separadores. Decorativo, no necesita contraste de texto. */
+  --color-line: oklch(0.885 0.014 72);
+  --color-line-deep: oklch(0.36 0.026 44);
+
+  /* Estados del formulario. */
+  --color-error: oklch(0.5 0.16 25);
+  --color-success: oklch(0.48 0.1 155);
+
+  /* ------------------------------------------------------------------ */
+  /* TIPOGRAFIA                                                          */
+  /* ------------------------------------------------------------------ */
+
+  /* Las dos familias las sirve Astro desde `src/assets/fonts/` y expone su
+     stack en estas variables (ver `fonts` en astro.config.ts). Cero peticiones
+     a Google Fonts. Para cambiar de tipografia: vendorice el woff2, actualice
+     astro.config.ts, y cambie solo estas dos lineas. */
+  --font-display: var(--font-display-src, Georgia, serif);
+  --font-body: var(--font-body-src, system-ui, sans-serif);
+
+  /* Escala fluida. `clamp` en lugar de breakpoints para que el salto de movil a
+     escritorio sea continuo y no haya un tamano intermedio que se vea mal. */
+  --text-display: clamp(2.75rem, 1.6rem + 6vw, 5.75rem);
+  --text-display--line-height: 0.93;
+  --text-display--letter-spacing: -0.03em;
+
+  --text-h1: clamp(2rem, 1.3rem + 3.4vw, 3.5rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.022em;
+
+  --text-h2: clamp(1.6rem, 1.2rem + 2vw, 2.5rem);
+  --text-h2--line-height: 1.1;
+  --text-h2--letter-spacing: -0.018em;
+
+  --text-h3: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.01em;
+
+  --text-lead: clamp(1.05rem, 1rem + 0.5vw, 1.3rem);
+  --text-lead--line-height: 1.55;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.55;
+
+  /* Rotulo en mayusculas y espaciado: el "eyebrow" de cada seccion. */
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.16em;
+
+  /* ------------------------------------------------------------------ */
+  /* ESPACIADO, MEDIDAS Y FORMAS                                        */
+  /* ------------------------------------------------------------------ */
+
+  /* Aire vertical entre secciones. Un solo token: cambiarlo cambia el ritmo
+     del sitio completo. */
+  --spacing-section: clamp(3.5rem, 2rem + 7vw, 7.5rem);
+  /* Margen lateral. Mobile-first: chico en telefono, generoso en escritorio. */
+  --spacing-gutter: clamp(1.25rem, 0.5rem + 3.5vw, 3.5rem);
+  /* Alto de la barra fija inferior en movil, para reservarle espacio al body. */
+  --spacing-actionbar: 3.75rem;
+
+  --container-content: 72rem;
+  --container-prose: 40rem;
+
+  --radius-card: 0.25rem;
+  --radius-pill: 999px;
+
+  /* Sombras calidas (con tinte del texto, no negro puro) para que las tarjetas
+     no se vean grises sobre el fondo crema. */
+  --shadow-card: 0 1px 2px oklch(0.225 0.021 40 / 0.05), 0 8px 24px -12px oklch(0.225 0.021 40 / 0.14);
+  --shadow-lift: 0 2px 4px oklch(0.225 0.021 40 / 0.06), 0 20px 48px -20px oklch(0.225 0.021 40 / 0.26);
+
+  /* Curva de las transiciones. Corta y sin rebote: nada de animacion pesada. */
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+}

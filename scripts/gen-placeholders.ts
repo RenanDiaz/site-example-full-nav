@@ -22,18 +22,22 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import { IMAGES } from './image-manifest';
+import { hex } from './palette';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'src/assets/images');
 
-/** Paleta de theme.css, en hex para el SVG. */
-const PALETTE = [
-  ['#7a2b1c', '#c8762c'],
-  ['#5d2418', '#a8552a'],
-  ['#8c3520', '#d99a3f'],
-  ['#3d2019', '#8c4a28'],
-  ['#a44528', '#e0b165'],
-] as const;
+/**
+ * Gradientes derivados de los tokens de `theme.css`, no escritos en hex aqui:
+ * asi los rellenos salen en la paleta del cliente y no en la del anterior.
+ */
+const PALETTE: ReadonlyArray<readonly [string, string]> = [
+  [hex('color-primary'), hex('color-accent')],
+  [hex('color-surface-deep'), hex('color-primary-soft')],
+  [hex('color-primary'), hex('color-primary-soft')],
+  [hex('color-surface-deep'), hex('color-accent')],
+  [hex('color-primary-soft'), hex('color-accent')],
+];
 
 function escapeXml(value: string): string {
   return value.replace(/[<>&'"]/g, (char) => {

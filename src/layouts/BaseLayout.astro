@@ -1,0 +1,68 @@
+---
+import { Font } from 'astro:assets';
+
+import { getDictionary, type Lang, type PageKey } from '../content';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
+import Seo from '../components/Seo.astro';
+import WhatsAppFab from '../components/WhatsAppFab.astro';
+
+import '../styles/global.css';
+
+/**
+ * Layout unico del sitio.
+ *
+ * Todas las rutas pasan por aqui: las cinco paginas, el 404, y la unica pagina
+ * del modo one-page. Los elementos fijos (header sticky, footer, boton flotante
+ * de WhatsApp, barra movil) viven aqui y no se repiten en ningun otro lado.
+ */
+interface Props {
+  lang: Lang;
+  /** Pagina activa: da el estado del nav, los meta y el destino del cambio de idioma. */
+  page: PageKey;
+}
+
+const { lang, page } = Astro.props;
+const t = getDictionary(lang);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+
+    <Seo lang={lang} page={page} />
+
+    <!-- Tipografias self-hosted, precargadas: son las dos que pintan el
+         contenido visible, asi que evitan el salto de fuente. -->
+    <Font cssVariable="--font-display-src" preload />
+    <Font cssVariable="--font-body-src" preload />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Debe coincidir con --color-surface de theme.css. `pnpm validate` lo verifica. -->
+    <meta name="theme-color" content="#faf5ee" />
+
+    <slot name="head" />
+  </head>
+
+  <body>
+    <a href="#main" class="skip-link">{t.common.skipToContent}</a>
+
+    <Header lang={lang} page={page} />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer lang={lang} page={page} />
+
+    <WhatsAppFab lang={lang} />
+    <MobileActionBar lang={lang} />
+  </body>
+</html>

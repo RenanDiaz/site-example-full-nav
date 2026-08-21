@@ -16,7 +16,7 @@
  *   6. Coherencia del manifiesto: `navOrder` y `anchorPage` apuntando a paginas
  *      que existen.
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,6 +29,7 @@ import { services } from '../src/content/services';
 import { site } from '../src/content/site';
 import { testimonials } from '../src/content/testimonials';
 import type { Lang, PageKey } from '../src/content/types';
+import { hex } from './palette';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const imagesDir = join(root, 'src/assets/images');
@@ -111,9 +112,9 @@ compareShapes(es, en, 'diccionario');
 /* -------------------------------------------------------------------------- */
 
 const referenced = new Map<string, string>();
-referenced.set(media.hero, 'media.hero');
-referenced.set(media.team, 'media.team');
-referenced.set(media.chef, 'media.chef');
+for (const [key, entry] of Object.entries(media)) {
+  referenced.set(entry.file, `media.${key}.file`);
+}
 for (const service of services) {
   referenced.set(service.image, `services[${service.key}].image`);
 }
@@ -229,6 +230,27 @@ for (const page of site.navOrder) {
         'site.singlePage.sections lo declara como anchorPage.',
     );
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. theme-color sincronizado con la paleta                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * `<meta name="theme-color">` no acepta oklch en todos los navegadores, asi que
+ * BaseLayout lleva el hex escrito. Este chequeo evita que quede con el color del
+ * cliente anterior cuando alguien cambie la paleta.
+ */
+const layout = readFileSync(join(root, 'src/layouts/BaseLayout.astro'), 'utf8');
+const themeColor = layout.match(/name="theme-color"\s+content="(#[0-9a-fA-F]{6})"/);
+const expectedThemeColor = hex('color-surface');
+if (!themeColor) {
+  fail('No se encontro <meta name="theme-color"> en BaseLayout.astro.');
+} else if (themeColor[1]?.toLowerCase() !== expectedThemeColor) {
+  fail(
+    `El theme-color de BaseLayout.astro dice ${themeColor[1]} pero --color-surface de ` +
+      `theme.css es ${expectedThemeColor}. Corre \`pnpm icons\` y actualiza esa linea.`,
+  );
 }
 
 /* -------------------------------------------------------------------------- */

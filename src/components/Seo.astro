@@ -1,0 +1,62 @@
+---
+import { getImage } from 'astro:assets';
+
+import { getDictionary, media, site, type Lang, type PageKey } from '../content';
+import { image } from '../lib/images';
+import { alternatesFor, DEFAULT_LANG, LANGS, urlFor } from '../lib/routes';
+
+/**
+ * Meta tags por pagina y por idioma.
+ *
+ * Los titulos y las descripciones estan escritos uno por uno en `es.ts` y
+ * `en.ts` (`meta[page]`), no armados con plantilla. El diccionario obliga a que
+ * las diez combinaciones existan.
+ *
+ * Los `hreflang` salen de `alternatesFor()`, la misma funcion que alimenta el
+ * sitemap, asi que cada ruta apunta a su equivalente exacta y no pueden
+ * desincronizarse.
+ */
+interface Props {
+  lang: Lang;
+  page: PageKey;
+}
+
+const { lang, page } = Astro.props;
+const t = getDictionary(lang);
+const meta = t.meta[page];
+
+const canonical = urlFor(page, lang);
+const alternates = alternatesFor(page);
+
+const ogImage = await getImage({
+  src: image(media.hero.file),
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpeg',
+});
+const ogImageUrl = new URL(ogImage.src, site.url).href;
+---
+
+<title>{meta.title}</title>
+<meta name="description" content={meta.description} />
+<link rel="canonical" href={canonical} />
+
+{/* Cada idioma apunta a su ruta equivalente exacta, con slugs traducidos. */}
+{LANGS.map((code) => <link rel="alternate" hreflang={code} href={alternates[code]} />)}
+<link rel="alternate" hreflang="x-default" href={alternates[DEFAULT_LANG]} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.url.replace('https://', '')} />
+<meta property="og:locale" content={lang === 'es' ? 'es_US' : 'en_US'} />
+<meta property="og:title" content={meta.title} />
+<meta property="og:description" content={meta.description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImageUrl} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={meta.title} />
+<meta name="twitter:description" content={meta.description} />
+<meta name="twitter:image" content={ogImageUrl} />

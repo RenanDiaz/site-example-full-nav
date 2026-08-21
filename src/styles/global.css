@@ -1,0 +1,287 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+/**
+ * Estilos base y clases de componente.
+ *
+ * Aqui NO hay valores sueltos: todo sale de los tokens de `theme.css`. Si algo
+ * necesita un color o un tamano nuevo, primero se agrega el token.
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Utilidades                                                                 */
+/* -------------------------------------------------------------------------- */
+
+/** Ancho de contenido con el margen lateral del sitio. */
+@utility wrap {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/** Columna de lectura angosta, para prosa larga. */
+@utility wrap-prose {
+  width: 100%;
+  max-width: var(--container-prose);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Base                                                                       */
+/* -------------------------------------------------------------------------- */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    /* El scroll suave solo si el usuario no pidio menos movimiento. */
+    scroll-behavior: smooth;
+    /* Para que las anclas no queden debajo del header sticky. */
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    /* Espacio para la barra fija de acciones en movil. */
+    padding-bottom: var(--spacing-actionbar);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (min-width: 48rem) {
+    body {
+      padding-bottom: 0;
+    }
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.18em;
+  }
+
+  img,
+  picture,
+  svg,
+  iframe {
+    display: block;
+    max-width: 100%;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Un solo anillo de foco para todo el sitio, siempre visible sobre cualquier
+     fondo (el `outline` toma el color del texto del contexto). */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* Respeta la preferencia del sistema: sin movimiento, sin transiciones. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+      view-transition-name: none !important;
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Componentes                                                                */
+/* -------------------------------------------------------------------------- */
+
+@layer components {
+  /** Salto al contenido: invisible hasta que recibe foco por teclado. */
+  .skip-link {
+    position: absolute;
+    left: var(--spacing-gutter);
+    top: -100%;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+    border-radius: var(--radius-card);
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+
+  .skip-link:focus {
+    top: 0.75rem;
+  }
+
+  /** Rotulo en mayusculas que abre cada seccion. */
+  .eyebrow {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-eyebrow);
+    line-height: var(--text-eyebrow--line-height);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .eyebrow-on-deep {
+    color: var(--color-accent);
+  }
+
+  /* --- Botones --------------------------------------------------------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.875rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-out-soft),
+      border-color 160ms var(--ease-out-soft),
+      color 160ms var(--ease-out-soft);
+  }
+
+  .btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-primary-soft);
+  }
+
+  .btn-outline {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background-color: transparent;
+  }
+
+  .btn-outline:hover {
+    background-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .btn-on-deep {
+    background-color: var(--color-accent);
+    color: var(--color-surface-deep);
+  }
+
+  .btn-on-deep:hover {
+    background-color: var(--color-on-deep);
+  }
+
+  .btn-outline-on-deep {
+    border-color: var(--color-on-deep-muted);
+    color: var(--color-on-deep);
+    background-color: transparent;
+  }
+
+  .btn-outline-on-deep:hover {
+    border-color: var(--color-on-deep);
+    background-color: color-mix(in oklch, var(--color-on-deep) 12%, transparent);
+  }
+
+  /* --- Enlaces de texto ------------------------------------------------ */
+
+  .link {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--color-line);
+    transition: text-decoration-color 160ms var(--ease-out-soft);
+  }
+
+  .link:hover {
+    text-decoration-color: var(--color-primary);
+  }
+
+  /* --- Prosa ----------------------------------------------------------- */
+
+  .prose-body > * + * {
+    margin-top: 1.15em;
+  }
+
+  .prose-body {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    color: var(--color-muted);
+  }
+
+  /**
+   * Filete doble con dingbat al centro. El separador de secciones del sitio,
+   * heredado de las cartas de restaurante impresas.
+   */
+  .rule-ornament {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    color: var(--color-accent);
+  }
+
+  .rule-ornament::before,
+  .rule-ornament::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: var(--color-line);
+  }
+}

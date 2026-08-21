@@ -1,0 +1,148 @@
+---
+import { business, getDictionary, type Lang, type PageKey } from '../content';
+import { formatAddress, formatDays, formatTime, interpolate, mailtoHref, telHref, whatsappHref } from '../lib/i18n';
+import { navItems, pathFor } from '../lib/routes';
+
+/**
+ * Footer con datos del negocio, redes, nombre legal de la LLC y ano.
+ * El ano se calcula en build, asi que no queda desactualizado.
+ */
+interface Props {
+  lang: Lang;
+  page: PageKey;
+}
+
+const { lang, page } = Astro.props;
+const t = getDictionary(lang);
+const items = navItems(lang, page);
+const year = new Date().getFullYear();
+
+const socials = [
+  { label: 'Instagram', href: business.social.instagram },
+  { label: 'Facebook', href: business.social.facebook },
+].filter((entry): entry is { label: string; href: string } => Boolean(entry.href));
+---
+
+<footer class="bg-surface-deep text-on-deep">
+  <div class="wrap py-14 md:py-20">
+    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1.3fr] md:gap-12">
+      <!-- Marca -->
+      <div>
+        <p class="font-display text-h3 font-semibold text-on-deep">{business.displayName}</p>
+        <p class="mt-1 text-[0.68rem] font-semibold tracking-[0.2em] text-accent uppercase">
+          Catering &amp; Events
+        </p>
+        <p class="mt-4 max-w-sm text-small text-on-deep-muted">{t.common.footerTagline}</p>
+
+        {
+          socials.length > 0 && (
+            <div class="mt-6">
+              <h2 class="text-eyebrow font-semibold tracking-[0.16em] text-on-deep-muted uppercase">
+                {t.common.footerFollowTitle}
+              </h2>
+              <ul class="mt-3 flex gap-4">
+                {socials.map((social) => (
+                  <li>
+                    <a
+                      href={social.href}
+                      rel="noopener noreferrer me"
+                      target="_blank"
+                      class="text-small font-semibold text-on-deep no-underline underline-offset-4 hover:underline"
+                    >
+                      {social.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+
+      <!-- Navegacion -->
+      <nav aria-label={t.common.footerNavTitle}>
+        <h2 class="text-eyebrow font-semibold tracking-[0.16em] text-on-deep-muted uppercase">
+          {t.common.footerNavTitle}
+        </h2>
+        <ul class="mt-3 flex flex-col gap-2.5">
+          <li>
+            <a
+              href={pathFor('home', lang)}
+              class="text-small text-on-deep no-underline underline-offset-4 hover:underline"
+            >
+              {t.nav.home}
+            </a>
+          </li>
+          {
+            items.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={item.isActive ? 'page' : undefined}
+                  class="text-small text-on-deep no-underline underline-offset-4 hover:underline"
+                >
+                  {t.nav[item.page]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- Contacto -->
+      <div>
+        <h2 class="text-eyebrow font-semibold tracking-[0.16em] text-on-deep-muted uppercase">
+          {t.common.footerContactTitle}
+        </h2>
+        <ul class="mt-3 flex flex-col gap-2.5 text-small">
+          <li>
+            <a
+              href={telHref()}
+              aria-label={t.common.callAria}
+              class="font-semibold text-on-deep no-underline underline-offset-4 hover:underline"
+            >
+              {business.phoneDisplay}
+            </a>
+          </li>
+          <li>
+            <a
+              href={whatsappHref(t)}
+              rel="noopener noreferrer"
+              target="_blank"
+              class="text-on-deep no-underline underline-offset-4 hover:underline"
+            >
+              {t.common.whatsapp}
+            </a>
+          </li>
+          <li>
+            <a
+              href={mailtoHref()}
+              class="text-on-deep no-underline underline-offset-4 hover:underline"
+            >
+              {business.email}
+            </a>
+          </li>
+          <li class="text-on-deep-muted">{formatAddress()}</li>
+          {
+            business.hours.map((entry) => (
+              <li class="text-on-deep-muted">
+                {`${formatDays(entry, t, lang)}: ${formatTime(entry.open, lang)} – ${formatTime(entry.close, lang)}`}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Legal -->
+    <div class="mt-12 border-t border-line-deep pt-6">
+      <div class="flex flex-col gap-2 text-small text-on-deep-muted md:flex-row md:items-center md:justify-between">
+        <p>
+          {interpolate(t.common.copyright, { year, name: business.legalName })}.{' '}
+          {t.common.rightsReserved}
+        </p>
+        <p>{t.common.builtBy}</p>
+      </div>
+    </div>
+  </div>
+</footer>
