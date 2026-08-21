@@ -1,0 +1,21 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# environment — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# cloudflare / wrangler
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# logs & OS noise
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store

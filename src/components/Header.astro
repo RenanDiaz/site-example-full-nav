@@ -1,0 +1,166 @@
+---
+/**
+ * Header sticky con navegación real de 5 páginas, estado activo según la ruta
+ * y selector de idioma que lleva a la RUTA EQUIVALENTE (no al inicio).
+ *
+ * Tanto los enlaces como el selector salen de `routes` en `src/i18n.ts`: no hay
+ * un segundo lugar donde una ruta pueda quedar desalineada.
+ */
+import { business } from '../content/business';
+import type { Locale } from '../content/types';
+import { altPath, navOrder, otherLocale, path, useTranslations, type PageKey } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+}
+
+const { locale, page } = Astro.props;
+const t = useTranslations(locale);
+
+const links = navOrder.map((key) => ({
+  key,
+  href: path(key, locale),
+  label: t.nav[key],
+  current: key === page,
+}));
+---
+
+<header
+  class="sticky top-0 z-40 border-b border-border bg-surface/92 backdrop-blur-md"
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-gutter lg:h-18">
+    <a
+      href={path('home', locale)}
+      class="flex shrink-0 items-center gap-2.5"
+      aria-label={business.name}
+    >
+      <span
+        class="grid size-9 shrink-0 place-items-center rounded-full border-2 border-accent text-primary"
+        aria-hidden="true"
+      >
+        <Icon name="utensils" size={17} />
+      </span>
+      <span class="font-display text-lg leading-none font-semibold tracking-tight text-primary">
+        {business.name}
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-7 lg:flex" aria-label={t.a11y.mainNav}>
+      {
+        links.map((link) => (
+          <a
+            href={link.href}
+            aria-current={link.current ? 'page' : undefined}
+            class:list={[
+              'font-display text-sm font-medium transition-colors',
+              link.current
+                ? 'text-primary underline decoration-accent decoration-2 underline-offset-8'
+                : 'text-text-muted hover:text-primary',
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <a
+        href={altPath(page, locale)}
+        class="rounded-pill border border-border px-3 py-1.5 font-display text-xs font-semibold tracking-widest uppercase transition-colors hover:border-primary hover:text-primary"
+        aria-label={t.a11y.langSwitch}
+        hreflang={otherLocale(locale)}
+      >
+        {otherLocale(locale)}
+      </a>
+
+      <a
+        href={path('contact', locale)}
+        class="hidden rounded-card bg-accent px-4 py-2.5 font-display text-sm font-semibold text-on-accent transition-colors hover:bg-accent-strong hover:text-white md:inline-block"
+      >
+        {t.nav.quote}
+      </a>
+
+      <mobile-menu class="lg:hidden">
+        <button
+          type="button"
+          class="grid size-10 place-items-center rounded-card text-primary"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          data-open-label={t.a11y.openMenu}
+          data-close-label={t.a11y.closeMenu}
+          aria-label={t.a11y.openMenu}
+        >
+          <span data-icon="open"><Icon name="menu" /></span>
+          <span data-icon="close" hidden><Icon name="close" /></span>
+        </button>
+      </mobile-menu>
+    </div>
+  </div>
+
+  <nav
+    id="mobile-nav"
+    class="hidden border-t border-border bg-surface lg:hidden"
+    aria-label={t.a11y.mainNav}
+  >
+    <ul class="mx-auto max-w-6xl px-gutter py-1">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={link.current ? 'page' : undefined}
+              class:list={[
+                'flex items-center justify-between border-b border-border py-3.5 font-display text-base font-medium last:border-b-0',
+                link.current ? 'text-accent-strong' : 'text-text',
+              ]}
+            >
+              {link.label}
+              {link.current && <Icon name="check" size={18} />}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  class MobileMenu extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+      const panel = document.getElementById(button?.getAttribute('aria-controls') ?? '');
+      if (!button || !panel) return;
+
+      const setOpen = (open: boolean) => {
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute(
+          'aria-label',
+          (open ? button.dataset.closeLabel : button.dataset.openLabel) ?? '',
+        );
+        button.querySelector<HTMLElement>('[data-icon="open"]')!.hidden = open;
+        button.querySelector<HTMLElement>('[data-icon="close"]')!.hidden = !open;
+        panel.classList.toggle('hidden', !open);
+      };
+
+      button.addEventListener('click', () => {
+        setOpen(button.getAttribute('aria-expanded') !== 'true');
+      });
+
+      // Cierra el panel al navegar o al presionar Escape.
+      panel.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('a')) setOpen(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+          setOpen(false);
+          button.focus();
+        }
+      });
+    }
+  }
+
+  customElements.define('mobile-menu', MobileMenu);
+</script>

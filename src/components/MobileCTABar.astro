@@ -1,0 +1,44 @@
+---
+/**
+ * Barra fija inferior en móvil: para estos negocios la llamada telefónica es
+ * la conversión principal. Se oculta en md+ (ahí está el botón flotante de
+ * WhatsApp y el CTA del header).
+ *
+ * El espacio que ocupa se reserva con `pb-14 md:pb-0` en el <footer>, para que
+ * no tape el final del footer ni deje una franja clara debajo.
+ */
+import { business } from '../content/business';
+import type { Locale } from '../content/types';
+import { useTranslations } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const waHref = `https://wa.me/${business.whatsapp}?text=${encodeURIComponent(t.cta.whatsappMessage)}`;
+---
+
+<nav
+  class="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 border-t border-primary-strong/20 pb-[env(safe-area-inset-bottom)] md:hidden"
+  aria-label={t.cta.mobileBarLabel}
+>
+  <a
+    href={`tel:${business.phone}`}
+    class="flex items-center justify-center gap-2 bg-accent py-3.5 font-display text-sm font-semibold text-on-accent"
+  >
+    <Icon name="phone" size={18} />
+    {t.cta.callNow}
+  </a>
+  <a
+    href={waHref}
+    rel="noopener noreferrer"
+    target="_blank"
+    class="flex items-center justify-center gap-2 bg-primary py-3.5 font-display text-sm font-semibold text-on-primary"
+  >
+    <Icon name="whatsapp" size={18} />
+    {t.cta.whatsapp}
+  </a>
+</nav>

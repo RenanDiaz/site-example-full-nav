@@ -1,0 +1,42 @@
+---
+/**
+ * Migas de pan de las páginas internas. Los datos estructurados
+ * (BreadcrumbList) se emiten en BaseLayout desde la misma `page`, así que no
+ * hay riesgo de que el marcado y el JSON-LD digan cosas distintas.
+ */
+import type { Locale } from '../content/types';
+import { path, useTranslations, type PageKey } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+  page: Exclude<PageKey, 'home'>;
+  /** Tono claro para cabeceras con fondo oscuro. */
+  onDark?: boolean;
+}
+
+const { locale, page, onDark = false } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<nav aria-label={t.a11y.breadcrumb}>
+  <ol
+    class:list={[
+      'flex flex-wrap items-center gap-1.5 font-display text-xs',
+      onDark ? 'text-surface-alt/70' : 'text-text-muted',
+    ]}
+  >
+    <li>
+      <a
+        href={path('home', locale)}
+        class:list={['underline-offset-4 hover:underline', onDark ? 'hover:text-surface' : 'hover:text-primary']}
+      >
+        {t.nav.home}
+      </a>
+    </li>
+    <li aria-hidden="true" class="opacity-50"><Icon name="arrow-right" size={13} /></li>
+    <li>
+      <span aria-current="page" class={onDark ? 'text-surface' : 'text-primary'}>{t.nav[page]}</span>
+    </li>
+  </ol>
+</nav>

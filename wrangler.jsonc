@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Worker name — shows up as <name>.<account>.workers.dev.
+  // Must match the Worker already created in the Cloudflare dashboard, or
+  // `wrangler deploy` creates a second, separate Worker.
+  // Change per client (e.g. "acme-catering").
+  "name": "site-example-full-nav",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Without this the Worker deploys but gets no URL at all ("No URLs enabled"
+  // in the dashboard). Set to false only once a custom domain is connected.
+  "workers_dev": true,
+  // Per-version preview URLs (<version-prefix>-<name>.<account>.workers.dev),
+  // useful for checking a build before it becomes the live version.
+  "preview_urls": true
+  // `main` and `assets` are filled in automatically by @astrojs/cloudflare.
+  // Secrets (RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL) are set
+  // via the Cloudflare dashboard or `wrangler secret put`, never here.
+}

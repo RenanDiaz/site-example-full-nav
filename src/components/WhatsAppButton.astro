@@ -1,0 +1,28 @@
+---
+/**
+ * Botón flotante de WhatsApp. En móvil la barra inferior ya ofrece WhatsApp,
+ * así que este botón solo se muestra en md+ para no duplicar controles.
+ */
+import { business } from '../content/business';
+import type { Locale } from '../content/types';
+import { useTranslations } from '../i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const waHref = `https://wa.me/${business.whatsapp}?text=${encodeURIComponent(t.cta.whatsappMessage)}`;
+---
+
+<a
+  href={waHref}
+  rel="noopener noreferrer"
+  target="_blank"
+  aria-label={t.contact.info.whatsappAction}
+  class="fixed right-5 bottom-5 z-40 hidden size-14 place-items-center rounded-pill bg-[#1da851] text-white shadow-lg transition-transform hover:scale-105 md:grid"
+>
+  <Icon name="whatsapp" size={28} />
+</a>
