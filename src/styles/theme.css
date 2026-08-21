@@ -14,6 +14,7 @@
  *
  * Contraste verificado WCAG AA (4.5:1 mínimo para texto normal):
  *   text/surface 16.5 · text-muted/surface 8.1 · text/surface-alt 14.7 ·
+ *   primary/surface 14.7 (el titular del hero partido) ·
  *   text-muted/surface-alt 7.2 · on-primary/primary 15.0 ·
  *   on-accent/accent 5.6 · accent-strong/surface 5.7 ·
  *   accent-strong/surface-alt 5.0 · accent-soft/primary 9.1 ·
@@ -60,7 +61,9 @@
   --font-sans: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
 
   /* ── Escala tipográfica fluida (móvil → escritorio) ── */
-  --text-display: clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);
+  /* El tope está calibrado para el hero PARTIDO: el titular vive en media caja
+     (36rem), no en el ancho completo. Con 4.5rem se iba a cinco líneas. */
+  --text-display: clamp(2.5rem, 1.6rem + 2.9vw, 3.5rem);
   --text-display--line-height: 0.98;
   --text-display--letter-spacing: -0.03em;
   --text-heading: clamp(1.875rem, 1.4rem + 2.4vw, 3rem);

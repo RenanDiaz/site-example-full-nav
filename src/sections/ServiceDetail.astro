@@ -54,14 +54,28 @@ const labels = t.services.labels;
       </div>
 
       <div class="lg:order-1">
-        <p class="flex items-baseline gap-2.5 font-display text-kicker font-semibold uppercase text-accent-strong">
-          <span class="font-normal" aria-hidden="true">{number}</span>
-          {copy.tagline}
-        </p>
-        <h2 class="mt-3 flex items-center gap-3 text-heading text-primary">
-          <Icon name={service.icon} size={30} class="shrink-0 text-accent-strong" />
-          {copy.title}
-        </h2>
+        {/*
+          Mismo encabezado editorial que `SectionHeading` (filete arriba, número
+          colgado en su columna), escrito a mano porque aquí el h2 lleva el
+          ícono del servicio y el componente no recibe hijos.
+        */}
+        <div class="border-t border-border pt-6 sm:pt-7">
+          <div class="grid grid-cols-[2.25rem_1fr] gap-x-3 sm:grid-cols-[4.5rem_1fr] sm:gap-x-6">
+            <span
+              class="font-display text-kicker font-normal text-accent-strong tabular-nums"
+              aria-hidden="true">{number}</span
+            >
+            <div>
+              <p class="font-display text-kicker font-semibold uppercase text-accent-strong">
+                {copy.tagline}
+              </p>
+              <h2 class="mt-3 flex items-center gap-3 text-heading text-primary">
+                <Icon name={service.icon} size={30} class="shrink-0 text-accent-strong" />
+                {copy.title}
+              </h2>
+            </div>
+          </div>
+        </div>
 
         <div class="mt-6 space-y-4 text-lead text-text-muted">
           {copy.paragraphs.map((paragraph) => <p>{paragraph}</p>)}

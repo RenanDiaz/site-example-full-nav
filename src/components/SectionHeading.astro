@@ -1,8 +1,13 @@
 ---
 /**
- * Encabezado de sección. Misma API que en el template de una página, más
- * `level` (allá todas las secciones eran h2 porque había una sola página;
- * aquí la primera sección de cada página es el h1).
+ * Encabezado de sección, en clave editorial: un filete de 1px cruza el ancho
+ * disponible y el número de sección baja a una columna lateral propia, fuera
+ * del kicker. El texto se queda en `max-w-3xl`, pero el filete NO — es lo que
+ * arma la retícula visible que recorre todas las páginas.
+ *
+ * Misma API que en el template de una página, más `level` (allá todas las
+ * secciones eran h2 porque había una sola página; aquí la primera sección de
+ * cada página es el h1).
  */
 interface Props {
   number: string;
@@ -16,31 +21,59 @@ interface Props {
   class?: string;
 }
 
-const { number, kicker, title, intro, level = 2, onDark = false, class: className = '' } = Astro.props;
+const {
+  number,
+  kicker,
+  title,
+  intro,
+  level = 2,
+  onDark = false,
+  class: className = '',
+} = Astro.props;
 const Tag = level === 1 ? 'h1' : 'h2';
 ---
 
-<div class={`max-w-3xl ${className}`}>
-  <p
-    class={`flex items-baseline gap-2.5 font-display text-kicker font-semibold uppercase ${
-      onDark ? 'text-accent-soft' : 'text-accent-strong'
-    }`}
-  >
-    <span class="font-normal" aria-hidden="true">{number}</span>
-    {kicker}
-  </p>
-  <Tag
-    class={`mt-3 text-heading text-balance ${onDark ? 'text-surface' : 'text-primary'}`}
-  >
-    {title}
-  </Tag>
-  {
-    intro && (
+<div
+  class:list={[
+    'border-t pt-6 sm:pt-7',
+    onDark ? 'border-surface-alt/25' : 'border-border',
+    className,
+  ]}
+>
+  <div class="grid grid-cols-[2.25rem_1fr] gap-x-3 sm:grid-cols-[4.5rem_1fr] sm:gap-x-6">
+    {/*
+      El número es decorativo: numera la sección dentro de la página, no aporta
+      información que un lector de pantalla necesite anunciar.
+    */}
+    <span
+      class:list={[
+        'font-display text-kicker font-normal tabular-nums',
+        onDark ? 'text-accent-soft' : 'text-accent-strong',
+      ]}
+      aria-hidden="true">{number}</span
+    >
+
+    <div class="max-w-3xl">
       <p
-        class={`mt-5 text-lead ${onDark ? 'text-surface-alt/85' : 'text-text-muted'}`}
+        class:list={[
+          'font-display text-kicker font-semibold uppercase',
+          onDark ? 'text-accent-soft' : 'text-accent-strong',
+        ]}
       >
-        {intro}
+        {kicker}
       </p>
-    )
-  }
+      <Tag
+        class:list={['mt-3 text-heading text-balance', onDark ? 'text-surface' : 'text-primary']}
+      >
+        {title}
+      </Tag>
+      {
+        intro && (
+          <p class:list={['mt-5 text-lead', onDark ? 'text-surface-alt/85' : 'text-text-muted']}>
+            {intro}
+          </p>
+        )
+      }
+    </div>
+  </div>
 </div>
