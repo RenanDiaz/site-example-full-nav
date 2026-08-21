@@ -191,6 +191,18 @@ export interface GalleryItem {
   readonly alt: Localized;
 }
 
+/**
+ * Imagenes que no pertenecen a una coleccion pero si al contenido: el hero, la
+ * foto del equipo y el retrato de la chef. Estan aqui y no en los componentes
+ * para que todas las referencias a archivos de imagen vivan en `src/content/`.
+ */
+export interface Media {
+  /** Nombre de archivo en `src/assets/images/`. */
+  readonly hero: string;
+  readonly team: string;
+  readonly chef: string;
+}
+
 export interface Testimonial {
   /** Nombre propio, no se traduce. */
   readonly name: string;
