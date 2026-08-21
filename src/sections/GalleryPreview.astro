@@ -1,0 +1,61 @@
+---
+/**
+ * Muestra de la galería en el inicio. Recibe las fotos ya recortadas por la
+ * página (seis), no lee la galería completa.
+ */
+import { Image } from 'astro:assets';
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import type { GalleryCategory } from '../content/gallery';
+import type { GalleryImage, Locale } from '../content/types';
+import { lt, path, useTranslations } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  images: readonly GalleryImage<GalleryCategory>[];
+}
+
+const { locale, images } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section class="py-section">
+  <div class="mx-auto max-w-6xl px-gutter">
+    <SectionHeading
+      number={t.home.gallery.number}
+      kicker={t.home.gallery.kicker}
+      title={t.home.gallery.title}
+      intro={t.home.gallery.intro}
+    />
+
+    <ul class="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      {
+        images.map((item) => (
+          <li class="relative overflow-hidden rounded-card">
+            <Image
+              src={item.image}
+              alt={lt(locale, item.alt)}
+              widths={[400, 700]}
+              sizes="(min-width: 1024px) 33vw, 50vw"
+              loading="lazy"
+              class="aspect-4/3 size-full object-cover"
+            />
+            <span
+              class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary-strong/90 to-transparent px-3 pt-10 pb-2.5 font-display text-xs font-medium text-surface"
+            >
+              {lt(locale, item.label)}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <a
+      href={path('gallery', locale)}
+      class="mt-9 inline-flex items-center gap-2 font-display text-base font-semibold text-accent-strong underline decoration-1 underline-offset-4 transition-colors hover:text-primary"
+    >
+      {t.home.gallery.cta}
+      <Icon name="arrow-up-right" size={18} />
+    </a>
+  </div>
+</section>

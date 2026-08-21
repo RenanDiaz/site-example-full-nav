@@ -1,0 +1,48 @@
+---
+/**
+ * Llamado final. Se reutiliza al cierre de varias páginas, con su propio texto
+ * por props (el del inicio no es el de Nosotros).
+ */
+import { business } from '../content/business';
+import Icon from '../components/Icon.astro';
+import type { Locale } from '../content/types';
+import { path } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  text: string;
+  ctaQuote: string;
+  /** Si se omite, no se muestra el botón de llamar. */
+  ctaCall?: string;
+}
+
+const { locale, title, text, ctaQuote, ctaCall } = Astro.props;
+---
+
+<section class="bg-surface-alt py-section">
+  <div class="mx-auto max-w-4xl px-gutter text-center">
+    <h2 class="text-heading text-balance text-primary">{title}</h2>
+    <p class="mx-auto mt-5 max-w-2xl text-lead text-text-muted">{text}</p>
+    <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+      <a
+        href={path('contact', locale)}
+        class="inline-flex items-center justify-center gap-2 rounded-card bg-accent px-6 py-3.5 font-display text-base font-semibold text-on-accent transition-colors hover:bg-accent-strong hover:text-white"
+      >
+        {ctaQuote}
+        <Icon name="arrow-right" size={19} />
+      </a>
+      {
+        ctaCall && (
+          <a
+            href={`tel:${business.phone}`}
+            class="inline-flex items-center justify-center gap-2 rounded-card border border-primary/25 px-6 py-3.5 font-display text-base font-semibold text-primary transition-colors hover:border-primary hover:bg-primary hover:text-on-primary"
+          >
+            <Icon name="phone" size={18} />
+            {ctaCall}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</section>

@@ -12,9 +12,14 @@ export type StatKey = keyof Messages['stats'];
 const FOUNDED_YEAR = 2017;
 
 /**
- * Años en el negocio, calculados en el build. Se usa en el hero, la franja de
- * confianza y la historia: un solo lugar donde se calcula, para que no queden
- * tres "9 años" que envejecen por separado.
+ * Años en el negocio. Un solo lugar donde se calcula, para que no queden tres
+ * "9 años" en el sitio envejeciendo por separado.
+ *
+ * ⚠️ NO llamar en el nivel superior de un módulo. Al prerenderizar con el
+ * adaptador de Cloudflare (workerd), el reloj está en epoch mientras se evalúan
+ * los módulos: ahí `getFullYear()` devuelve 1970 y esto daría un número
+ * negativo. Llamado durante el render (como en el getter de `stats` de abajo o
+ * en un componente) devuelve el año real del build.
  */
 export function yearsInBusiness(): number {
   return new Date().getFullYear() - FOUNDED_YEAR;
@@ -85,10 +90,17 @@ export const business: BusinessInfo<StatKey> = {
 
   cuisine: ['Latin American', 'Mexican', 'Caribbean', 'Catering'],
 
-  stats: [
-    { key: 'years', value: String(yearsInBusiness()) },
-    { key: 'events', value: '520+' },
-    { key: 'weddings', value: '180+' },
-    { key: 'team', value: '14' },
-  ],
+  /*
+   * Getter, no array literal: la cifra de años se calcula al renderizar. Ver la
+   * advertencia de `yearsInBusiness()` — un array literal se evaluaría al
+   * cargar el módulo, cuando el reloj de workerd todavía está en epoch.
+   */
+  get stats() {
+    return [
+      { key: 'years', value: String(yearsInBusiness()) },
+      { key: 'events', value: '520+' },
+      { key: 'weddings', value: '180+' },
+      { key: 'team', value: '14' },
+    ] as const;
+  },
 };

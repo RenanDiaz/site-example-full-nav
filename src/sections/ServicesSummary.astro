@@ -1,0 +1,69 @@
+---
+/**
+ * Resumen de las cuatro líneas de servicio, con el detalle de firma del sitio:
+ * la fila tipo carta de restaurante (`.menu-row`, ver global.css). Cada fila
+ * enlaza a su ancla en /servicios/.
+ */
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import type { ServiceKey } from '../content/services';
+import type { Locale, Service } from '../content/types';
+import { guestsShort, priceShort } from '../format';
+import { path, useTranslations } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  items: readonly Service<ServiceKey>[];
+}
+
+const { locale, items } = Astro.props;
+const t = useTranslations(locale);
+const servicesPath = path('services', locale);
+---
+
+<section class="py-section">
+  <div class="mx-auto max-w-6xl px-gutter">
+    <SectionHeading
+      number={t.home.services.number}
+      kicker={t.home.services.kicker}
+      title={t.home.services.title}
+      intro={t.home.services.intro}
+    />
+
+    <ul class="mt-12 border-t border-border">
+      {
+        items.map((service) => {
+          const item = t.services.items[service.key];
+          return (
+            <li class="border-b border-border">
+              <a
+                href={`${servicesPath}#${service.key}`}
+                class="group menu-row items-baseline py-5 transition-colors hover:bg-surface-alt/60 sm:px-2"
+              >
+                <span class="menu-row-name flex items-center gap-3 text-subheading text-primary transition-colors group-hover:text-accent-strong">
+                  <Icon name={service.icon} size={22} class="shrink-0 text-accent-strong" />
+                  {item.title}
+                  <span class="sr-only">— {item.tagline}</span>
+                </span>
+                <span class="menu-row-leader" aria-hidden="true"></span>
+                <span class="menu-row-meta text-sm">
+                  {guestsShort(service.guests)} {t.services.labels.guests.toLowerCase()}
+                  <span class="px-1.5 opacity-40">·</span>
+                  {priceShort(service.priceRange)}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <a
+      href={servicesPath}
+      class="mt-9 inline-flex items-center gap-2 font-display text-base font-semibold text-accent-strong underline decoration-1 underline-offset-4 transition-colors hover:text-primary"
+    >
+      {t.home.services.cta}
+      <Icon name="arrow-up-right" size={18} />
+    </a>
+  </div>
+</section>
