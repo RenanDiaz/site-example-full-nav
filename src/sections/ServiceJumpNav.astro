@@ -1,0 +1,38 @@
+---
+/**
+ * Atajos a las cuatro líneas de servicio. Cuatro secciones largas en una sola
+ * página necesitan una manera de saltar; los enlaces son anclas normales, así
+ * que funcionan sin JavaScript y se pueden compartir.
+ */
+import type { ServiceKey } from '../content/services';
+import type { Locale, Service } from '../content/types';
+import { useTranslations } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  items: readonly Service<ServiceKey>[];
+}
+
+const { locale, items } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<nav aria-label={t.a11y.servicesJump} class="border-b border-border bg-surface">
+  <div
+    class="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-5 gap-y-2 px-gutter py-4 text-sm"
+  >
+    <span class="font-display text-kicker font-semibold uppercase text-text-muted">
+      {t.services.labels.jumpTo}
+    </span>
+    {
+      items.map((service) => (
+        <a
+          href={`#${service.key}`}
+          class="font-display font-medium text-accent-strong underline decoration-1 underline-offset-4 transition-colors hover:text-primary"
+        >
+          {t.services.items[service.key].title}
+        </a>
+      ))
+    }
+  </div>
+</nav>
