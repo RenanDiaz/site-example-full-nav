@@ -1,0 +1,59 @@
+---
+/**
+ * Cabecera de seccion: rotulo, titulo y bajada opcional.
+ *
+ * Todas las secciones la usan, asi que el ritmo vertical y la jerarquia
+ * tipografica son identicos en todo el sitio sin repetir clases.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  intro?: string | undefined;
+  /** `2` para secciones dentro de una pagina, `1` cuando es el titulo principal. */
+  level?: 1 | 2;
+  align?: 'left' | 'center';
+  onDeep?: boolean;
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  intro,
+  level = 2,
+  align = 'left',
+  onDeep = false,
+  class: className,
+} = Astro.props;
+---
+
+<div
+  class:list={[
+    align === 'center' ? 'text-center mx-auto max-w-2xl' : 'max-w-3xl',
+    className,
+  ]}
+>
+  <span class:list={['eyebrow', onDeep && 'eyebrow-on-deep']}>{eyebrow}</span>
+
+  {
+    level === 1 ? (
+      <h1 class:list={['mt-3 text-h1', onDeep && 'text-on-deep']}>{title}</h1>
+    ) : (
+      <h2 class:list={['mt-3 text-h2', onDeep && 'text-on-deep']}>{title}</h2>
+    )
+  }
+
+  {
+    intro && (
+      <p
+        class:list={[
+          'mt-4 text-lead',
+          onDeep ? 'text-on-deep-muted' : 'text-muted',
+          align === 'center' && 'mx-auto',
+        ]}
+      >
+        {intro}
+      </p>
+    )
+  }
+</div>

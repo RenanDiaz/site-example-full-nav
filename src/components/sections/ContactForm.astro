@@ -1,0 +1,437 @@
+---
+import type { EventTypeKey, SectionProps } from '../../content/types';
+import { telHref, whatsappHref } from '../../lib/i18n';
+import SectionHeading from '../SectionHeading.astro';
+
+/**
+ * Formulario de cotizacion.
+ *
+ * Decisiones:
+ *
+ * - Es un `<form>` de verdad con `action` y `method="post"`, asi que funciona sin
+ *   JavaScript: el endpoint responde con una redireccion a `?enviado=1`. El
+ *   script solo lo mejora con estados en la misma pagina.
+ * - Los labels son reales y visibles, cada campo tiene su mensaje de error
+ *   propio conectado con `aria-describedby`, y al fallar el foco va al primer
+ *   campo invalido.
+ * - La validacion del cliente es una cortesia. La que cuenta esta en
+ *   `src/pages/api/contact.ts`, porque esta se puede saltar.
+ * - Honeypot: un campo que un humano no ve ni puede enfocar. Si viene lleno, el
+ *   servidor descarta el envio en silencio.
+ */
+type Props = SectionProps;
+
+const { t, lang, data, anchor } = Astro.props;
+const copy = t.sections.contactForm;
+const form = t.form;
+const eventTypes: readonly EventTypeKey[] = ['wedding', 'quinceanera', 'corporate', 'birthday', 'other'];
+
+// IIFE: los scripts inline comparten el ambito global de la pagina.
+const formScript = `
+(() => {
+const root = document.getElementById('quote-form');
+if (root) {
+  const form = root.querySelector('form');
+  const submit = form.querySelector('[data-submit]');
+  const submitLabel = submit.querySelector('[data-submit-label]');
+  const alertBox = root.querySelector('[data-alert]');
+  const success = root.querySelector('[data-success]');
+  const labels = JSON.parse(root.dataset.messages);
+
+  // La fecha minima es hoy, calculada en el cliente: el sitio es estatico y una
+  // fecha horneada en build quedaria vieja al dia siguiente.
+  const dateField = form.elements.eventDate;
+  const today = new Date();
+  const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  dateField.min = iso;
+
+  const setError = (name, message) => {
+    const field = form.elements[name];
+    const slot = root.querySelector('[data-error-for="' + name + '"]');
+    if (!field || !slot) return;
+    slot.textContent = message || '';
+    slot.hidden = !message;
+    field.setAttribute('aria-invalid', message ? 'true' : 'false');
+  };
+
+  const FIELDS = ['name', 'email', 'phone', 'eventType', 'eventDate', 'guests', 'message'];
+
+  // Validacion pura: calcula y devuelve, no pinta. Asi la misma logica sirve
+  // para el envio (que marca todo) y para la revalidacion de un solo campo.
+  const computeErrors = () => {
+    const values = {};
+    for (const name of FIELDS) values[name] = form.elements[name].value.trim();
+
+    const errors = {};
+    if (values.name.length < 2) errors.name = labels.name;
+    if (!/^[^@\\s]+@[^@\\s]+\\.[a-zA-Z]{2,}$/.test(values.email)) errors.email = labels.email;
+    if (values.phone.replace(/\\D/g, '').length < 10) errors.phone = labels.phone;
+    if (!values.eventType) errors.eventType = labels.eventType;
+    if (!values.eventDate || values.eventDate < iso) errors.eventDate = labels.eventDate;
+    const guests = Number(values.guests);
+    if (!Number.isInteger(guests) || guests < 1 || guests > 2000) errors.guests = labels.guests;
+    if (values.message.length < 10) errors.message = labels.message;
+    return errors;
+  };
+
+  const validate = () => {
+    const errors = computeErrors();
+    for (const name of FIELDS) setError(name, errors[name]);
+    return Object.keys(errors);
+  };
+
+  const showAlert = (message) => {
+    alertBox.textContent = message;
+    alertBox.hidden = !message;
+  };
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    showAlert('');
+
+    const invalid = validate();
+    if (invalid.length > 0) {
+      showAlert(labels.summary);
+      form.elements[invalid[0]].focus();
+      return;
+    }
+
+    submit.disabled = true;
+    submitLabel.textContent = labels.submitting;
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: new FormData(form),
+      });
+
+      if (response.ok) {
+        form.hidden = true;
+        success.hidden = false;
+        success.querySelector('h3').focus();
+        return;
+      }
+
+      const payload = await response.json().catch(() => ({}));
+      if (response.status === 503) showAlert(labels.config);
+      else if (response.status === 429) showAlert(labels.rateLimit);
+      else if (response.status === 400 && payload.fields) {
+        for (const [name, key] of Object.entries(payload.fields)) {
+          setError(name, labels[key] || labels.summary);
+        }
+        showAlert(labels.summary);
+        const first = Object.keys(payload.fields)[0];
+        if (form.elements[first]) form.elements[first].focus();
+      } else showAlert(labels.network);
+    } catch {
+      showAlert(labels.network);
+    } finally {
+      submit.disabled = false;
+      submitLabel.textContent = labels.submit;
+    }
+  });
+
+  // Una vez que un campo quedo marcado, se revalida solo ese campo mientras se
+  // escribe: dejar el error pegado despues de corregirlo es peor que no haberlo
+  // mostrado. Los demas campos no se tocan, para no ir marcando de rojo lo que
+  // el usuario todavia no llego a llenar.
+  for (const name of FIELDS) {
+    const field = form.elements[name];
+    const revalidate = () => {
+      if (field.getAttribute('aria-invalid') !== 'true') return;
+      setError(name, computeErrors()[name]);
+    };
+    field.addEventListener('input', revalidate);
+    field.addEventListener('change', revalidate);
+  }
+
+  root.querySelector('[data-again]').addEventListener('click', () => {
+    form.reset();
+    form.hidden = false;
+    success.hidden = true;
+    form.elements.name.focus();
+  });
+}
+})();
+`;
+
+/** Mensajes que necesita el script, serializados una sola vez. */
+const messages = {
+  ...form.errors,
+  submit: form.submit,
+  submitting: form.submitting,
+};
+---
+
+<section id={anchor} class="py-section">
+  <div class="wrap">
+    <div class="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+      <!-- Columna de texto -->
+      <div>
+        <SectionHeading eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} level={1} />
+
+        <div class="mt-8 rounded-card border-t-2 border-accent bg-surface-raised p-6 shadow-card">
+          <p class="text-eyebrow font-semibold tracking-[0.16em] text-muted uppercase">
+            {t.sections.contactInfo.phoneLabel}
+          </p>
+          <a
+            href={telHref()}
+            aria-label={t.common.callAria}
+            class="font-display text-h2 font-semibold text-primary no-underline hover:underline"
+          >
+            {data.business.phoneDisplay}
+          </a>
+          <p class="mt-4 text-small text-muted">{t.sections.contactInfo.byAppointment}</p>
+          <a
+            href={whatsappHref(t)}
+            rel="noopener noreferrer"
+            target="_blank"
+            class="btn btn-outline mt-5 w-full"
+          >
+            {t.common.whatsapp}
+          </a>
+        </div>
+      </div>
+
+      <!-- Formulario -->
+      <div id="quote-form" data-messages={JSON.stringify(messages)}>
+        <!-- Panel de exito. Sustituye al formulario cuando el envio sale bien. -->
+        <div
+          data-success
+          hidden
+          class="rounded-card border-t-2 border-accent bg-surface-raised p-7 shadow-card"
+        >
+          <h3 tabindex="-1" class="text-h3">{form.success.title}</h3>
+          <p class="mt-3 text-body text-muted">{form.success.body}</p>
+          <button type="button" data-again class="btn btn-outline mt-6">{form.success.again}</button>
+        </div>
+
+        <form
+          method="post"
+          action="/api/contact"
+          novalidate
+          class="rounded-card border border-line bg-surface-raised p-6 shadow-card sm:p-8"
+        >
+          <!-- El endpoint responde en el idioma correcto y redirige a la ruta
+               correcta cuando no hay JavaScript. -->
+          <input type="hidden" name="lang" value={lang} />
+
+          <!-- Honeypot: fuera de pantalla, sin foco y sin autocompletado. -->
+          <div class="honeypot" aria-hidden="true">
+            <label for="company">Company</label>
+            <input id="company" type="text" name="company" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div
+            data-alert
+            hidden
+            role="alert"
+            class="mb-6 rounded-card border border-error/40 bg-error/8 p-4 text-small text-error"
+          >
+          </div>
+
+          <p class="mb-5 text-small text-muted">{form.hints.allRequired}</p>
+
+          <div class="grid gap-5 sm:grid-cols-2">
+            <!-- Nombre -->
+            <div class="sm:col-span-2">
+              <label for="name" class="field-label">
+                {form.labels.name}
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                required
+                autocomplete="name"
+                placeholder={form.placeholders.name}
+                aria-describedby="name-error"
+                class="field"
+              />
+              <p id="name-error" data-error-for="name" hidden class="field-error"></p>
+            </div>
+
+            <!-- Correo -->
+            <div>
+              <label for="email" class="field-label">
+                {form.labels.email}
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder={form.placeholders.email}
+                aria-describedby="email-error"
+                class="field"
+              />
+              <p id="email-error" data-error-for="email" hidden class="field-error"></p>
+            </div>
+
+            <!-- Telefono -->
+            <div>
+              <label for="phone" class="field-label">
+                {form.labels.phone}
+              </label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                required
+                autocomplete="tel"
+                placeholder={form.placeholders.phone}
+                aria-describedby="phone-error"
+                class="field"
+              />
+              <p id="phone-error" data-error-for="phone" hidden class="field-error"></p>
+            </div>
+
+            <!-- Tipo de evento -->
+            <div>
+              <label for="eventType" class="field-label">
+                {form.labels.eventType}
+              </label>
+              <select id="eventType" name="eventType" required aria-describedby="eventType-error" class="field">
+                <option value="">{form.eventTypePlaceholder}</option>
+                {eventTypes.map((key) => <option value={key}>{form.eventTypes[key]}</option>)}
+              </select>
+              <p id="eventType-error" data-error-for="eventType" hidden class="field-error"></p>
+            </div>
+
+            <!-- Fecha -->
+            <div>
+              <label for="eventDate" class="field-label">
+                {form.labels.eventDate}
+              </label>
+              <input
+                id="eventDate"
+                name="eventDate"
+                type="date"
+                required
+                aria-describedby="eventDate-hint eventDate-error"
+                class="field"
+              />
+              <p id="eventDate-hint" class="field-hint-block">{form.hints.eventDate}</p>
+              <p id="eventDate-error" data-error-for="eventDate" hidden class="field-error"></p>
+            </div>
+
+            <!-- Invitados -->
+            <div class="sm:col-span-2">
+              <label for="guests" class="field-label">
+                {form.labels.guests}
+              </label>
+              <input
+                id="guests"
+                name="guests"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="2000"
+                required
+                placeholder={form.placeholders.guests}
+                aria-describedby="guests-hint guests-error"
+                class="field sm:max-w-40"
+              />
+              <p id="guests-hint" class="field-hint-block">{form.hints.guests}</p>
+              <p id="guests-error" data-error-for="guests" hidden class="field-error"></p>
+            </div>
+
+            <!-- Mensaje -->
+            <div class="sm:col-span-2">
+              <label for="message" class="field-label">
+                {form.labels.message}
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                required
+                placeholder={form.placeholders.message}
+                aria-describedby="message-error"
+                class="field resize-y"></textarea>
+              <p id="message-error" data-error-for="message" hidden class="field-error"></p>
+            </div>
+          </div>
+
+          <button type="submit" data-submit class="btn btn-primary mt-7 w-full">
+            <span data-submit-label>{form.submit}</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline set:html={formScript} />
+
+<style>
+  .honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: var(--text-small);
+    font-weight: 650;
+    color: var(--color-text);
+  }
+
+  .field-hint {
+    margin-left: 0.35rem;
+    font-weight: 400;
+    color: var(--color-muted);
+  }
+
+  .field-hint-block {
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0.625rem 0.85rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    transition: border-color 160ms var(--ease-out-soft);
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+    opacity: 0.75;
+  }
+
+  .field:hover {
+    border-color: var(--color-muted);
+  }
+
+  .field[aria-invalid='true'] {
+    border-color: var(--color-error);
+    border-width: 2px;
+  }
+
+  .field-error {
+    margin-top: 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-error);
+  }
+
+  .field-error[hidden],
+  [data-alert][hidden],
+  [data-success][hidden],
+  form[hidden] {
+    display: none;
+  }
+</style>

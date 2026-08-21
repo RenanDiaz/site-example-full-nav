@@ -96,21 +96,21 @@ const SERVICE_UNSPLASH: Record<string, string> = {
 
 export const IMAGES: readonly ImageSpec[] = [
   {
-    file: media.hero,
+    file: media.hero.file,
     width: 1920,
     height: 1280,
     label: 'Hero',
     unsplashId: 'photo-1555244162-803834f70033',
   },
   {
-    file: media.team,
+    file: media.team.file,
     width: 1400,
     height: 1050,
     label: 'Equipo',
     unsplashId: 'photo-1577219491135-ce391730fb2c',
   },
   {
-    file: media.chef,
+    file: media.chef.file,
     width: 900,
     height: 1200,
     label: 'Chef Marisol',

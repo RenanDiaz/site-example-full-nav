@@ -1,0 +1,35 @@
+---
+import type { SectionProps } from '../../content/types';
+import { whatsappHref } from '../../lib/i18n';
+import { pathFor } from '../../lib/routes';
+
+/**
+ * Llamado final. Cierra el inicio, nosotros, servicios y galeria.
+ * En la pagina de contacto no aparece: ya estan en el formulario.
+ */
+type Props = SectionProps;
+
+const { t, lang, anchor } = Astro.props;
+const copy = t.sections.finalCta;
+---
+
+<section id={anchor} class="bg-surface-deep text-on-deep">
+  <div class="wrap py-section">
+    <div class="mx-auto max-w-2xl text-center">
+      <h2 class="text-h2 text-on-deep">{copy.title}</h2>
+      <p class="mt-4 text-lead text-on-deep-muted">{copy.body}</p>
+
+      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={pathFor('contact', lang)} class="btn btn-on-deep">{copy.ctaPrimary}</a>
+        <a
+          href={whatsappHref(t)}
+          rel="noopener noreferrer"
+          target="_blank"
+          class="btn btn-outline-on-deep"
+        >
+          {copy.ctaSecondary}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

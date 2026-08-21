@@ -1,0 +1,313 @@
+---
+import { getImage } from 'astro:assets';
+
+import type { GalleryCategory, SectionProps } from '../../content/types';
+import { image } from '../../lib/images';
+import Photo from '../Photo.astro';
+import SectionHeading from '../SectionHeading.astro';
+
+/**
+ * Galeria completa: filtro por categoria y lightbox.
+ *
+ * Decisiones que importan:
+ *
+ * - El filtro NO toca el scroll. Solo pone y quita el atributo `hidden` en los
+ *   items y actualiza la URL con `replaceState`, nunca `pushState`, asi que no
+ *   ensucia el historial ni el boton de atras, y la posicion de scroll queda
+ *   donde estaba. Es el punto donde estos filtros se rompen normalmente.
+ * - El estado del filtro viaja en la URL (`?cat=`), asi que un enlace a
+ *   "solo bodas" se puede compartir.
+ * - El lightbox es un `<dialog>` nativo: el foco queda atrapado, Escape cierra y
+ *   el resto de la pagina queda inerte sin que haya que programarlo.
+ * - Las flechas del lightbox recorren solo las fotos visibles con el filtro
+ *   activo, que es lo que espera quien filtro por un tipo de evento.
+ * - Sin JavaScript la galeria se ve completa y el filtro simplemente no aparece.
+ */
+type Props = SectionProps;
+
+const { t, lang, data, anchor, limit } = Astro.props;
+const copy = t.sections.galleryGrid;
+const items = limit ? data.gallery.slice(0, limit) : data.gallery;
+
+const CATEGORIES: readonly GalleryCategory[] = ['weddings', 'quinceaneras', 'corporate', 'setup'];
+// Solo se ofrecen filtros de categorias que de verdad tienen fotos.
+const availableCategories = CATEGORIES.filter((category) =>
+  items.some((item) => item.category === category),
+);
+
+/** Version grande de cada foto para el lightbox, generada en build. */
+const withFull = await Promise.all(
+  items.map(async (item) => ({
+    item,
+    full: (
+      await getImage({
+        src: image(item.image),
+        width: 1600,
+        format: 'webp',
+        quality: 78,
+      })
+    ).src,
+  })),
+);
+
+// IIFE: los scripts inline comparten el ambito global de la pagina.
+const galleryScript = `
+(() => {
+const root = document.getElementById('gallery-root');
+if (root) {
+  const buttons = [...root.querySelectorAll('[data-filter]')];
+  const items = [...root.querySelectorAll('[data-category]')];
+  const empty = root.querySelector('[data-empty]');
+  const dialog = root.querySelector('dialog');
+  const dialogImage = dialog.querySelector('img');
+  const counter = dialog.querySelector('[data-counter]');
+  const counterTemplate = counter.dataset.template;
+
+  let current = 0;
+
+  const visible = () => items.filter((item) => !item.hidden);
+
+  const applyFilter = (value, updateUrl) => {
+    for (const item of items) {
+      item.hidden = value !== 'all' && item.dataset.category !== value;
+    }
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.filter === value));
+    }
+    empty.hidden = visible().length > 0;
+
+    if (!updateUrl) return;
+    // replaceState y no pushState: el filtro no es un paso de navegacion.
+    const url = new URL(window.location.href);
+    if (value === 'all') url.searchParams.delete('cat');
+    else url.searchParams.set('cat', value);
+    window.history.replaceState(null, '', url);
+  };
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => applyFilter(button.dataset.filter, true));
+  }
+
+  const show = (index) => {
+    const list = visible();
+    if (list.length === 0) return;
+    current = (index + list.length) % list.length;
+    const target = list[current];
+    dialogImage.src = target.dataset.full;
+    dialogImage.alt = target.dataset.alt;
+    counter.textContent = counterTemplate
+      .replace('{current}', String(current + 1))
+      .replace('{total}', String(list.length));
+  };
+
+  for (const item of items) {
+    item.querySelector('button').addEventListener('click', () => {
+      show(visible().indexOf(item));
+      dialog.showModal();
+    });
+  }
+
+  dialog.querySelector('[data-prev]').addEventListener('click', () => show(current - 1));
+  dialog.querySelector('[data-next]').addEventListener('click', () => show(current + 1));
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); show(current + 1); }
+  });
+
+  // Clic en el fondo cierra. El contenido esta en un elemento propio, asi que
+  // basta comparar el objetivo con el dialog.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  // Estado inicial desde la URL, para que un enlace filtrado funcione.
+  const initial = new URL(window.location.href).searchParams.get('cat');
+  const valid = buttons.some((button) => button.dataset.filter === initial);
+  applyFilter(valid ? initial : 'all', false);
+
+  // El filtro solo tiene sentido con JavaScript: hasta aqui estaba oculto.
+  root.querySelector('[data-filters]').hidden = false;
+}
+})();
+`;
+---
+
+<section id={anchor ?? 'gallery'} class="py-section">
+  <div class="wrap" id="gallery-root">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} level={1} />
+
+    <!-- Oculto hasta que el script lo habilita: sin JS la galeria se ve completa
+         y un filtro que no filtra seria peor que no tenerlo. -->
+    <div data-filters hidden class="mt-9">
+      <div role="group" aria-label={copy.filterLegend} class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          data-filter="all"
+          aria-pressed="true"
+          class="filter-chip"
+        >
+          {copy.filters.all}
+        </button>
+        {
+          availableCategories.map((category) => (
+            <button type="button" data-filter={category} aria-pressed="false" class="filter-chip">
+              {copy.filters[category]}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <ul class="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      {
+        withFull.map(({ item, full }) => (
+          <li data-category={item.category} data-full={full} data-alt={item.alt[lang]}>
+            <button
+              type="button"
+              aria-label={copy.openLabel}
+              class="group block w-full cursor-zoom-in overflow-hidden rounded-card bg-line/40"
+            >
+              <Photo
+                file={item.image}
+                alt={item.alt[lang]}
+                widths={[320, 480, 640]}
+                sizes="(min-width: 1024px) 31vw, 47vw"
+                class="aspect-3/2 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              />
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p data-empty hidden class="mt-8 text-body text-muted">{copy.empty}</p>
+
+    <!-- Lightbox -->
+    <dialog aria-label={copy.title} class="lightbox">
+      <div class="lightbox-inner">
+        <img alt="" width="1600" height="1067" />
+
+        <div class="lightbox-bar">
+          <p data-counter data-template={copy.lightboxCounter} class="text-small text-on-deep-muted">
+          </p>
+
+          <div class="flex gap-2">
+            <button type="button" data-prev class="lightbox-btn">
+              <span class="sr-only">{copy.lightboxPrev}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" data-next class="lightbox-btn">
+              <span class="sr-only">{copy.lightboxNext}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" data-close class="lightbox-btn">
+              <span class="sr-only">{copy.lightboxClose}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<script is:inline set:html={galleryScript} />
+
+<style>
+  /* `[hidden]` tiene que ganarle a cualquier display, por eso va explicito. */
+  li[hidden],
+  [data-filters][hidden],
+  p[hidden] {
+    display: none;
+  }
+
+  .filter-chip {
+    min-height: 2.5rem;
+    padding: 0.5rem 1.05rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--color-text);
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-out-soft),
+      border-color 160ms var(--ease-out-soft),
+      color 160ms var(--ease-out-soft);
+  }
+
+  .filter-chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .filter-chip[aria-pressed='true'] {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .lightbox {
+    width: min(96vw, 1200px);
+    max-width: none;
+    max-height: 92vh;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-on-deep);
+  }
+
+  .lightbox::backdrop {
+    background-color: oklch(0.16 0.02 40 / 0.88);
+    backdrop-filter: blur(2px);
+  }
+
+  .lightbox-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .lightbox img {
+    width: 100%;
+    height: auto;
+    max-height: 78vh;
+    object-fit: contain;
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface-deep);
+  }
+
+  .lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .lightbox-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--color-line-deep);
+    border-radius: var(--radius-card);
+    background-color: transparent;
+    color: var(--color-on-deep);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out-soft);
+  }
+
+  .lightbox-btn:hover {
+    background-color: color-mix(in oklch, var(--color-on-deep) 15%, transparent);
+  }
+</style>

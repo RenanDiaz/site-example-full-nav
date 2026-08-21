@@ -1,0 +1,50 @@
+---
+import type { SectionProps } from '../../content/types';
+import { pathFor } from '../../lib/routes';
+import Photo from '../Photo.astro';
+import SectionHeading from '../SectionHeading.astro';
+
+/**
+ * Muestra de fotos en el inicio, con enlace a la galeria completa.
+ *
+ * A proposito no trae filtro ni lightbox: el inicio se queda sin JavaScript y
+ * quien quiere ver mas va a la galeria, que es donde vive esa funcionalidad.
+ * Es la diferencia entre `variant="preview"` y `variant="full"`.
+ */
+type Props = SectionProps;
+
+const { t, lang, data, anchor, limit } = Astro.props;
+const copy = t.sections.galleryPreview;
+const items = limit ? data.gallery.slice(0, limit) : data.gallery;
+const galleryHref = pathFor('gallery', lang);
+---
+
+<section id={anchor} class="py-section">
+  <div class="wrap">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeading eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} />
+      <a href={galleryHref} class="link shrink-0 text-small whitespace-nowrap">{copy.ctaAll}</a>
+    </div>
+
+    <ul class="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      {
+        items.map((item) => (
+          <li>
+            <a
+              href={`${galleryHref}?cat=${item.category}`}
+              class="group block overflow-hidden rounded-card bg-line/40"
+            >
+              <Photo
+                file={item.image}
+                alt={item.alt[lang]}
+                widths={[320, 480, 640]}
+                sizes="(min-width: 1024px) 31vw, 47vw"
+                class="aspect-3/2 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+
+import { image } from '../lib/images';
+
+/**
+ * Envoltura del componente `<Image>` de Astro.
+ *
+ * Existe para que las decisiones de imagen se tomen en un solo lugar: formato
+ * moderno, calidad, anchos responsivos y dimensiones explicitas. Los componentes
+ * de seccion piden una foto por nombre de archivo y no repiten configuracion.
+ *
+ * Astro emite AVIF/WebP con fallback y escribe width y height en el HTML, asi
+ * que no hay layout shift.
+ */
+interface Props {
+  /** Nombre de archivo en `src/assets/images/`. Sale del contenido. */
+  file: string;
+  alt: string;
+  /** Anchos a generar. El default cubre de telefono a escritorio retina. */
+  widths?: number[];
+  sizes?: string;
+  /** `true` solo para la imagen del hero: es el LCP y no debe diferirse. */
+  priority?: boolean;
+  class?: string;
+}
+
+const {
+  file,
+  alt,
+  widths = [480, 768, 1024, 1440],
+  sizes = '100vw',
+  priority = false,
+  class: className,
+} = Astro.props;
+
+const source = image(file);
+---
+
+<Image
+  src={source}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  quality={72}
+  format="webp"
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  class={className}
+/>

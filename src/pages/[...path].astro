@@ -1,11 +1,51 @@
 ---
-import { allRoutes } from '../lib/routes';
+import { content, getDictionary } from '../content';
+import { registry } from '../components/sections/registry';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allRoutes, anchorForSection } from '../lib/routes';
+import type { RouteEntry } from '../lib/routes';
+
+/**
+ * La unica ruta de paginas del sitio.
+ *
+ * Todas las rutas se generan desde el manifiesto de `src/content/site.ts`:
+ *
+ *   multi-page   5 paginas x 2 idiomas = 10 rutas
+ *   single-page  1 pagina  x 2 idiomas =  2 rutas, con las secciones apiladas
+ *
+ * Cambiar `siteMode` cambia cuantas rutas emite esto y con que secciones. No hay
+ * un solo condicional de modo en los componentes: la composicion vive en datos.
+ *
+ * Las rutas explicitas (`/api/contact`, `sitemap.xml`, `robots.txt`, `404`)
+ * tienen precedencia sobre esta, y ademas `getStaticPaths` no emite sus paths,
+ * asi que no hay conflicto posible.
+ */
 export function getStaticPaths() {
-  return allRoutes().map((route) => ({ params: { path: route.param }, props: route }));
+  return allRoutes().map((route) => ({
+    params: { path: route.param },
+    props: route,
+  }));
 }
-const { page, lang, path, sections } = Astro.props;
+
+const { page, lang, sections } = Astro.props as RouteEntry;
+const t = getDictionary(lang);
 ---
-<html lang={lang}><body>
-  <h1>{page} / {lang} / {path}</h1>
-  <ul>{sections.map((s) => <li>{s.id}{s.variant ? `:${s.variant}` : ''}</li>)}</ul>
-</body></html>
+
+<BaseLayout lang={lang} page={page}>
+  {
+    sections.map((section) => {
+      const Section = registry[section.id];
+      return (
+        <Section
+          lang={lang}
+          t={t}
+          data={content}
+          page={page}
+          anchor={anchorForSection(section, lang)}
+          variant={section.variant}
+          limit={section.limit}
+        />
+      );
+    })
+  }
+</BaseLayout>

@@ -196,11 +196,17 @@ export interface GalleryItem {
  * foto del equipo y el retrato de la chef. Estan aqui y no en los componentes
  * para que todas las referencias a archivos de imagen vivan en `src/content/`.
  */
-export interface Media {
+export interface MediaImage {
   /** Nombre de archivo en `src/assets/images/`. */
-  readonly hero: string;
-  readonly team: string;
-  readonly chef: string;
+  readonly file: string;
+  /** Alt obligatorio en los dos idiomas, igual que en la galeria. */
+  readonly alt: Localized;
+}
+
+export interface Media {
+  readonly hero: MediaImage;
+  readonly team: MediaImage;
+  readonly chef: MediaImage;
 }
 
 export interface Testimonial {
@@ -381,8 +387,11 @@ export interface Dictionary {
     readonly hints: {
       readonly eventDate: string;
       readonly guests: string;
-      readonly required: string;
-      readonly optional: string;
+      /**
+       * Aviso unico arriba del formulario. Todos los campos son obligatorios,
+       * asi que repetir la marca en cada uno solo agrega ruido.
+       */
+      readonly allRequired: string;
     };
     readonly eventTypes: Record<EventTypeKey, string>;
     readonly eventTypePlaceholder: string;
@@ -456,6 +465,7 @@ export interface Dictionary {
 /** Todo el contenido tipado, tal como lo recibe una seccion. */
 export interface ContentBundle {
   readonly business: Business;
+  readonly media: Media;
   readonly services: readonly Service[];
   readonly testimonials: readonly Testimonial[];
   readonly gallery: readonly GalleryItem[];

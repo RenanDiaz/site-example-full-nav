@@ -1,0 +1,33 @@
+---
+import type { SectionProps } from '../../content/types';
+
+/**
+ * Franja de confianza: anos, eventos atendidos y licencias.
+ *
+ * Los numeros salen del diccionario y no de `business.stats`, porque el formato
+ * ("480+", "ServSafe") es una decision de copy y no un dato. `business.stats`
+ * alimenta el JSON-LD.
+ */
+type Props = SectionProps;
+
+const { t, anchor } = Astro.props;
+const stats = t.sections.trustBar.stats;
+const keys = ['years', 'events', 'licensed'] as const;
+---
+
+<section id={anchor} class="bg-surface-deep text-on-deep">
+  <div class="wrap py-12 md:py-16">
+    <dl class="grid gap-8 sm:grid-cols-3 sm:gap-6">
+      {
+        keys.map((key) => (
+          <div class="border-l-2 border-accent pl-4 sm:border-l-0 sm:border-t-2 sm:pt-4 sm:pl-0">
+            <dt class="font-display text-h1 leading-none font-semibold text-on-deep">
+              {stats[key].value}
+            </dt>
+            <dd class="mt-2 text-small text-on-deep-muted">{stats[key].label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

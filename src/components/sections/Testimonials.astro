@@ -1,0 +1,55 @@
+---
+import type { SectionProps } from '../../content/types';
+import { interpolate } from '../../lib/i18n';
+import SectionHeading from '../SectionHeading.astro';
+
+/**
+ * Testimonios. `variant="preview"` con `limit` para el inicio, `full` para la
+ * pagina de nosotros o el modo one-page.
+ */
+type Props = SectionProps;
+
+const { t, lang, data, anchor, limit } = Astro.props;
+const copy = t.sections.testimonials;
+const items = limit ? data.testimonials.slice(0, limit) : data.testimonials;
+---
+
+<section id={anchor} class="py-section">
+  <div class="wrap">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} intro={copy.intro} />
+
+    <ul class="mt-12 grid gap-6 md:grid-cols-2 lg:gap-8">
+      {
+        items.map((testimonial) => (
+          <li class="flex flex-col rounded-card border-t-2 border-accent bg-surface-raised p-7 shadow-card">
+            <div
+              class="flex gap-0.5 text-accent"
+              role="img"
+              aria-label={interpolate(copy.ratingLabel, { rating: testimonial.rating })}
+            >
+              {
+                Array.from({ length: testimonial.rating }).map(() => (
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 2l2.9 6.3 6.9.8-5 4.8 1.3 6.8L12 17.5 5.9 20.7l1.3-6.8-5-4.8 6.9-.8z" />
+                  </svg>
+                ))
+              }
+            </div>
+
+            <blockquote class="mt-5 grow">
+              <p class="font-display text-lead text-text">{`“${testimonial.quote[lang]}”`}</p>
+            </blockquote>
+
+            <footer class="mt-6 border-t border-line pt-4">
+              <p class="font-semibold text-text">{testimonial.name}</p>
+              <p class="mt-0.5 text-small text-muted">
+                {`${testimonial.role[lang]} · ${testimonial.eventType[lang]}`}
+              </p>
+              <p class="text-small text-muted">{testimonial.location}</p>
+            </footer>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

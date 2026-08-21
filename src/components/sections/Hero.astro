@@ -1,0 +1,103 @@
+---
+import type { SectionProps } from '../../content/types';
+import { telHref } from '../../lib/i18n';
+import { pathFor } from '../../lib/routes';
+import Photo from '../Photo.astro';
+
+/**
+ * Hero.
+ *
+ * Es el unico detalle de diseno "memorable" del sitio, y a proposito no hay
+ * otro: composicion editorial a sangre, con el lockup tipografico desbordando
+ * la columna de texto hacia la izquierda y la tarjeta de cotizacion desplazada
+ * fuera de la reticula, colgando sobre el borde inferior de la foto.
+ *
+ * Cero JavaScript y cero animacion de scroll. El peso lo carga la tipografia y
+ * la fotografia, que es lo que corresponde en un negocio de comida.
+ */
+type Props = SectionProps;
+
+const { t, lang, data, anchor } = Astro.props;
+const copy = t.sections.hero;
+const { business, media } = data;
+---
+
+<section id={anchor} class="relative isolate bg-surface-deep">
+  <!-- La foto y el velo van en su propia capa con overflow oculto, para que la
+       tarjeta desplazada pueda salirse del recorte. -->
+  <div class="absolute inset-0 overflow-hidden">
+    <Photo
+      file={media.hero.file}
+      alt={media.hero.alt[lang]}
+      priority
+      widths={[640, 960, 1280, 1600, 1920]}
+      sizes="100vw"
+      class="h-full w-full object-cover"
+    />
+    <!-- Velo cálido: la foto tiene que dejar leer el texto sin lavarse. -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-t from-surface-deep via-surface-deep/78 to-surface-deep/30"
+    >
+    </div>
+  </div>
+
+  <div class="wrap relative flex min-h-[88svh] flex-col justify-end pt-28 pb-14 lg:pb-28">
+    <div class="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
+      <!-- Lockup -->
+      <div>
+        <span class="eyebrow eyebrow-on-deep">{copy.eyebrow}</span>
+
+        <h1 class="mt-5 text-display text-on-deep lg:-ml-10">
+          {copy.title}{' '}
+          <span class="relative inline-block whitespace-nowrap">
+            <span class="text-accent">{copy.titleAccent}</span>
+            <!-- Subrayado trazado a mano: el mismo gesto de una carta escrita. -->
+            <svg
+              aria-hidden="true"
+              class="absolute -bottom-[0.12em] left-0 h-[0.18em] w-full text-accent"
+              viewBox="0 0 200 12"
+              preserveAspectRatio="none"
+              fill="none"
+            >
+              <path
+                d="M2 8.5C34 4 68 2.5 100 3.2c32 .7 66 2.6 98 6.3"
+                stroke="currentColor"
+                stroke-width="3.5"
+                stroke-linecap="round"
+              />
+            </svg>
+          </span>
+        </h1>
+
+        <p class="mt-7 max-w-xl text-lead text-on-deep-muted">{copy.subtitle}</p>
+
+        <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+          <a href={pathFor('contact', lang)} class="btn btn-on-deep">{copy.ctaPrimary}</a>
+          <a href={pathFor('services', lang)} class="btn btn-outline-on-deep">
+            {copy.ctaSecondary}
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta desplazada. En lg cuelga por debajo del borde de la foto. -->
+      <aside
+        class="rounded-card border-t-2 border-accent bg-surface-raised p-6 shadow-lift lg:mb-[-4.5rem]"
+      >
+        <p class="font-display text-h3 font-semibold text-text">{copy.cardTitle}</p>
+        <p class="mt-2 text-small text-muted">{copy.cardBody}</p>
+
+        <p class="mt-5 text-eyebrow font-semibold tracking-[0.16em] text-muted uppercase">
+          {t.sections.contactInfo.phoneLabel}
+        </p>
+        <a
+          href={telHref()}
+          aria-label={t.common.callAria}
+          class="font-display text-h3 font-semibold text-primary no-underline hover:underline"
+        >
+          {business.phoneDisplay}
+        </a>
+      </aside>
+    </div>
+  </div>
+</section>

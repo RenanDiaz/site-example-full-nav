@@ -25,4 +25,4 @@ export function getDictionary(lang: Lang): Dictionary {
 }
 
 /** Todo el contenido no textual, tal como lo reciben las secciones. */
-export const content: ContentBundle = { business, services, testimonials, gallery };
+export const content: ContentBundle = { business, media, services, testimonials, gallery };

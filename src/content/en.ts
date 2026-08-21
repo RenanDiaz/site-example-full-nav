@@ -239,8 +239,7 @@ export const en = {
     hints: {
       eventDate: 'If you are not sure yet, put the most likely one.',
       guests: 'A rough number is fine.',
-      required: 'required',
-      optional: 'optional',
+      allRequired: 'All fields are required.',
     },
     eventTypes: {
       wedding: 'Wedding',

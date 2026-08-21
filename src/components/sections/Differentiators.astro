@@ -1,0 +1,34 @@
+---
+import type { DifferentiatorKey, SectionProps } from '../../content/types';
+import SectionHeading from '../SectionHeading.astro';
+
+/** Que los distingue. Cuatro items, con las claves fijadas por el tipo. */
+type Props = SectionProps;
+
+const { t, anchor } = Astro.props;
+const copy = t.sections.differentiators;
+const keys: readonly DifferentiatorKey[] = ['chef', 'menus', 'bilingual', 'oneStop'];
+---
+
+<section id={anchor} class="py-section">
+  <div class="wrap">
+    <SectionHeading eyebrow={copy.eyebrow} title={copy.title} />
+
+    <ul class="mt-12 grid gap-10 sm:grid-cols-2 lg:gap-x-14">
+      {
+        keys.map((key, index) => (
+          <li>
+            <div class="flex items-baseline gap-3">
+              <span class="font-display text-small font-semibold text-accent tabular-nums">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <span aria-hidden="true" class="h-px flex-1 bg-line" />
+            </div>
+            <h3 class="mt-3 text-h3">{copy.items[key].title}</h3>
+            <p class="mt-3 text-body text-muted">{copy.items[key].body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
