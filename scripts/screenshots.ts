@@ -60,15 +60,18 @@ for (const viewport of VIEWPORTS) {
     // que inyecta un helper `__name` que dentro del navegador no existe.
     await page.evaluate(`(() => { for (const img of document.images) img.loading = 'eager'; })()`);
 
+    // Se espera la carga y ademas la decodificacion: en paginas muy largas una
+    // imagen cargada pero sin decodificar sale en blanco en la captura completa.
+    //
     // El tope de la carrera es a proposito: sin el, una sola imagen que no
     // resuelva deja el script colgado para siempre.
     await page.evaluate(`Promise.race([
-      Promise.all(Array.from(document.images)
-        .filter((img) => !img.complete)
-        .map((img) => new Promise((resolve) => { img.onload = img.onerror = resolve; }))),
-      new Promise((resolve) => setTimeout(resolve, 10000)),
+      Promise.all(Array.from(document.images).map((img) => img
+        .decode()
+        .catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 20000)),
     ])`);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(400);
 
     const name = `${route.lang}-${route.page}-${viewport.name}.png`;
     await page.screenshot({ path: join(outDir, name), fullPage: true });
