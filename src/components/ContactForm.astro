@@ -150,6 +150,7 @@ const requiredMark = 'text-accent-strong';
       role="status"
       aria-live="polite"
       data-form-status
+      data-status-classes="bg-success-surface text-success-text bg-error-surface text-error-text"
       class="hidden rounded-card px-4 py-3 text-sm font-medium"
     >
     </p>
@@ -175,15 +176,19 @@ const requiredMark = 'text-accent-strong';
 
       const show = (kind: 'ok' | 'err', message: string) => {
         status.textContent = message;
+        // Los colores de éxito y error son tokens de theme.css, no clases de
+        // la paleta de Tailwind: la identidad completa vive en un solo archivo.
         status.classList.remove(
           'hidden',
-          'bg-green-100',
-          'text-green-900',
-          'bg-red-100',
-          'text-red-900',
+          'bg-success-surface',
+          'text-success-text',
+          'bg-error-surface',
+          'text-error-text',
         );
         status.classList.add(
-          ...(kind === 'ok' ? ['bg-green-100', 'text-green-900'] : ['bg-red-100', 'text-red-900']),
+          ...(kind === 'ok'
+            ? ['bg-success-surface', 'text-success-text']
+            : ['bg-error-surface', 'text-error-text']),
         );
       };
 

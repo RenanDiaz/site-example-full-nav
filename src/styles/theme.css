@@ -38,6 +38,19 @@
   --color-on-primary: #ffffff; /* texto sobre primary */
   --color-on-accent: #241a1c; /* texto sobre accent — el azafrán pide tinta oscura */
 
+  /* ── Estados del formulario ── */
+  /* Contraste AA verificado: success-text/success-surface 8.6 ·
+     error-text/error-surface 8.2 */
+  --color-success-surface: #e4efe2;
+  --color-success-text: #1f4a26;
+  --color-error-surface: #f7e3e0;
+  --color-error-text: #7a2318;
+
+  /* ── Color de marca de WhatsApp ── */
+  /* Es el verde de WhatsApp, no de la marca del cliente: se cambia solo si el
+     cliente pide otro tratamiento para ese botón. */
+  --color-whatsapp: #1da851;
+
   /* ── Tipografía (cargada localmente vía @fontsource, ver BaseLayout) ── */
   /* Relación invertida respecto al template de una página: allá el display es
      serif y el cuerpo sans; aquí el display es una grotesca y el cuerpo serif. */

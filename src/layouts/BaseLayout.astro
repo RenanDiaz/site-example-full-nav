@@ -144,6 +144,11 @@ const jsonLd = {
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap.xml" />
     <meta name="generator" content={Astro.generator} />
+    {/*
+      Único color literal fuera de theme.css: el navegador necesita el valor en
+      el HTML para pintar su barra antes de leer el CSS. Debe coincidir con
+      --color-primary de theme.css (ver el checklist del README).
+    */}
     <meta name="theme-color" content="#4a1220" />
 
     <meta property="og:type" content="website" />
