@@ -1,18 +1,54 @@
 ---
 /**
- * Cuerpo de la página, compartido por las dos rutas de idioma. Las páginas de
- * `src/pages/` solo pasan el locale.
+ * Servicios. Las cuatro líneas viven AQUÍ, cada una como sección desarrollada
+ * con su propia ancla (`/servicios/#weddings`). No hay páginas por servicio: el
+ * paquete son cinco páginas y el demo no debe prometer más.
  */
+import { services } from '../content/services';
 import type { Locale } from '../content/types';
+import { useTranslations } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FinalCTA from '../sections/FinalCTA.astro';
+import PageHeader from '../sections/PageHeader.astro';
+import ServiceDetail from '../sections/ServiceDetail.astro';
+import ServiceJumpNav from '../sections/ServiceJumpNav.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const t = useTranslations(locale);
 ---
 
 <BaseLayout locale={locale} page="services">
-  <h1 class="mx-auto max-w-6xl px-gutter py-section text-heading text-primary">Services</h1>
+  <PageHeader
+    locale={locale}
+    page="services"
+    number={t.services.intro.number}
+    kicker={t.services.intro.kicker}
+    title={t.services.intro.title}
+    lead={t.services.intro.lead}
+  />
+
+  <ServiceJumpNav locale={locale} items={services} />
+
+  {
+    services.map((service, index) => (
+      <ServiceDetail
+        locale={locale}
+        service={service}
+        copy={t.services.items[service.key]}
+        number={String(index + 2).padStart(2, '0')}
+        alt={index % 2 === 0}
+      />
+    ))
+  }
+
+  <FinalCTA
+    locale={locale}
+    title={t.services.closing.title}
+    text={t.services.closing.text}
+    ctaQuote={t.services.closing.ctaQuote}
+  />
 </BaseLayout>

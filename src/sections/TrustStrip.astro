@@ -1,0 +1,73 @@
+---
+/**
+ * Franja de confianza: cifras del negocio y los tres respaldos que un cliente
+ * de eventos pregunta (licencia, manejo de alimentos, seguro). En este rubro la
+ * confianza ES la decisión de compra.
+ */
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import type { IconName, Locale, Stat } from '../content/types';
+import { path, useTranslations } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  stats: readonly Stat[];
+}
+
+const { locale, stats } = Astro.props;
+const t = useTranslations(locale);
+const statLabels = t.stats as Record<string, string>;
+
+const backing: readonly { icon: IconName; title: string; text: string }[] = [
+  { icon: 'shield', title: t.home.trust.licenseTitle, text: t.home.trust.licenseText },
+  { icon: 'award', title: t.home.trust.safetyTitle, text: t.home.trust.safetyText },
+  { icon: 'check', title: t.home.trust.insuranceTitle, text: t.home.trust.insuranceText },
+];
+---
+
+<section class="bg-primary py-section text-surface">
+  <div class="mx-auto max-w-6xl px-gutter">
+    <SectionHeading
+      number={t.home.trust.number}
+      kicker={t.home.trust.kicker}
+      title={t.home.trust.title}
+      intro={t.home.trust.intro}
+      onDark
+    />
+
+    <dl class="mt-12 grid grid-cols-2 gap-x-6 gap-y-8 border-y border-surface-alt/15 py-9 lg:grid-cols-4">
+      {
+        stats.map((stat) => (
+          <div>
+            <dd class="font-display text-4xl font-semibold text-accent-soft tabular-nums">
+              {stat.value}
+            </dd>
+            <dt class="mt-1.5 text-sm text-surface-alt/80">{statLabels[stat.key]}</dt>
+          </div>
+        ))
+      }
+    </dl>
+
+    <ul class="mt-12 grid gap-8 sm:grid-cols-3">
+      {
+        backing.map((item) => (
+          <li>
+            <span class="grid size-11 place-items-center rounded-pill border border-accent-soft/45 text-accent-soft">
+              <Icon name={item.icon} size={21} />
+            </span>
+            <h3 class="mt-4 font-display text-subheading text-surface">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-surface-alt/80">{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <a
+      href={path('about', locale)}
+      class="mt-11 inline-flex items-center gap-2 font-display text-base font-semibold text-accent-soft underline decoration-1 underline-offset-4 transition-colors hover:text-surface"
+    >
+      {t.nav.about}
+      <Icon name="arrow-up-right" size={18} />
+    </a>
+  </div>
+</section>

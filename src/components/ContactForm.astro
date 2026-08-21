@@ -1,0 +1,237 @@
+---
+/**
+ * Formulario de contacto — validación en cliente, honeypot anti-spam y estados
+ * de carga/éxito/error visibles. El envío real ocurre en
+ * `src/pages/api/contact.ts` (Cloudflare + Resend).
+ *
+ * La forma del payload es la MISMA que en el template de una página
+ * (`name`, `phone`, `email`, `service`, `message`, `locale`, `company`), más
+ * dos campos propios de eventos: `eventDate` y `guests`. El tipo de evento va
+ * en `service` a propósito: es el mismo hueco, y así un arreglo del endpoint
+ * se porta entre los dos repos copiando el archivo.
+ */
+import type { ServiceKey } from '../content/services';
+import type { Locale, Service } from '../content/types';
+import { useTranslations } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Líneas de servicio que llenan el selector de tipo de evento. */
+  services: readonly Service<ServiceKey>[];
+}
+
+const { locale, services } = Astro.props;
+const t = useTranslations(locale);
+const f = t.contact.form;
+
+const inputClass =
+  'mt-1.5 w-full rounded-card border border-border bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-text-muted/60 focus:border-primary';
+const labelClass = 'font-display text-sm font-semibold text-primary';
+const requiredMark = 'text-accent-strong';
+---
+
+<contact-form
+  data-msg-success={f.success}
+  data-msg-error={f.errorGeneric}
+  data-msg-validation={f.errorValidation}
+  data-msg-config={f.errorConfig}
+  data-msg-sending={f.sending}
+  data-msg-submit={f.submit}
+>
+  <form method="post" action="/api/contact" novalidate class="space-y-4">
+    <input type="hidden" name="locale" value={locale} />
+
+    {/* Honeypot: invisible para humanos; si trae valor, el servidor descarta. */}
+    <p class="sr-only" aria-hidden="true">
+      <label>
+        Do not fill this field
+        <input type="text" name="company" tabindex="-1" autocomplete="off" />
+      </label>
+    </p>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block">
+        <span class={labelClass}>
+          {f.name} <span aria-hidden="true" class={requiredMark}>*</span>
+          <span class="sr-only">({t.a11y.requiredField})</span>
+        </span>
+        <input
+          type="text"
+          name="name"
+          required
+          minlength="2"
+          maxlength="100"
+          autocomplete="name"
+          class={inputClass}
+        />
+      </label>
+
+      <label class="block">
+        <span class={labelClass}>
+          {f.phone} <span aria-hidden="true" class={requiredMark}>*</span>
+          <span class="sr-only">({t.a11y.requiredField})</span>
+        </span>
+        <input
+          type="tel"
+          name="phone"
+          required
+          pattern="[\d\s()+.-]{7,20}"
+          autocomplete="tel"
+          class={inputClass}
+        />
+      </label>
+    </div>
+
+    <label class="block">
+      <span class={labelClass}>{f.email}</span>
+      <input type="email" name="email" maxlength="150" autocomplete="email" class={inputClass} />
+    </label>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <label class="block">
+        <span class={labelClass}>
+          {f.eventType} <span aria-hidden="true" class={requiredMark}>*</span>
+          <span class="sr-only">({t.a11y.requiredField})</span>
+        </span>
+        <select name="service" required class={inputClass} data-event-type>
+          <option value="">{f.eventTypePlaceholder}</option>
+          {
+            services.map((service) => (
+              <option value={service.key}>{t.services.items[service.key].title}</option>
+            ))
+          }
+          <option value="other">{f.eventTypeOther}</option>
+        </select>
+      </label>
+
+      <label class="block">
+        <span class={labelClass}>{f.guests}</span>
+        <input
+          type="number"
+          name="guests"
+          min="1"
+          max="5000"
+          inputmode="numeric"
+          placeholder={f.guestsPlaceholder}
+          class={inputClass}
+        />
+      </label>
+    </div>
+
+    <label class="block">
+      <span class={labelClass}>{f.date}</span>
+      <input type="date" name="eventDate" class={inputClass} />
+      <span class="mt-1.5 block text-xs text-text-muted">{f.dateHint}</span>
+    </label>
+
+    <label class="block">
+      <span class={labelClass}>
+        {f.message} <span aria-hidden="true" class={requiredMark}>*</span>
+        <span class="sr-only">({t.a11y.requiredField})</span>
+      </span>
+      <textarea
+        name="message"
+        required
+        minlength="10"
+        maxlength="3000"
+        rows="5"
+        placeholder={f.messagePlaceholder}
+        class={inputClass}></textarea>
+    </label>
+
+    <button
+      type="submit"
+      class="w-full rounded-card bg-accent px-6 py-3.5 font-display text-base font-semibold text-on-accent transition-colors hover:bg-accent-strong hover:text-white disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+    >
+      {f.submit}
+    </button>
+
+    <p
+      role="status"
+      aria-live="polite"
+      data-form-status
+      data-status-classes="bg-success-surface text-success-text bg-error-surface text-error-text"
+      class="hidden rounded-card px-4 py-3 text-sm font-medium"
+    >
+    </p>
+
+    <p class="text-xs text-text-muted">{f.privacy}</p>
+  </form>
+</contact-form>
+
+<script>
+  class ContactForm extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+
+      // Los botones de /servicios/ llegan con ?event=<clave>: preselecciona el
+      // tipo de evento para que nadie tenga que elegirlo dos veces.
+      const requested = new URL(window.location.href).searchParams.get('event');
+      const select = form.querySelector<HTMLSelectElement>('[data-event-type]');
+      if (requested && select && [...select.options].some((o) => o.value === requested)) {
+        select.value = requested;
+      }
+
+      const show = (kind: 'ok' | 'err', message: string) => {
+        status.textContent = message;
+        // Los colores de éxito y error son tokens de theme.css, no clases de
+        // la paleta de Tailwind: la identidad completa vive en un solo archivo.
+        status.classList.remove(
+          'hidden',
+          'bg-success-surface',
+          'text-success-text',
+          'bg-error-surface',
+          'text-error-text',
+        );
+        status.classList.add(
+          ...(kind === 'ok'
+            ? ['bg-success-surface', 'text-success-text']
+            : ['bg-error-surface', 'text-error-text']),
+        );
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          show('err', this.dataset.msgValidation!);
+          return;
+        }
+
+        submit.disabled = true;
+        submit.textContent = this.dataset.msgSending!;
+        status.classList.add('hidden');
+
+        try {
+          const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          });
+          const result = (await response.json()) as { ok: boolean; error?: string };
+
+          if (result.ok) {
+            show('ok', this.dataset.msgSuccess!);
+            form.reset();
+          } else if (result.error === 'missing_config') {
+            show('err', this.dataset.msgConfig!);
+          } else if (result.error === 'validation') {
+            show('err', this.dataset.msgValidation!);
+          } else {
+            show('err', this.dataset.msgError!);
+          }
+        } catch {
+          show('err', this.dataset.msgError!);
+        } finally {
+          submit.disabled = false;
+          submit.textContent = this.dataset.msgSubmit!;
+        }
+      });
+    }
+  }
+
+  customElements.define('contact-form', ContactForm);
+</script>

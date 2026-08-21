@@ -1,0 +1,36 @@
+---
+/**
+ * Encabezado de las páginas internas: migas de pan + encabezado de sección con
+ * el h1. Lo comparten Nosotros, Servicios, Galería y Contacto, así que las
+ * cuatro tienen la misma altura y el mismo ritmo.
+ */
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import type { Locale } from '../content/types';
+import type { PageKey } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  page: Exclude<PageKey, 'home'>;
+  number: string;
+  kicker: string;
+  title: string;
+  lead: string;
+}
+
+const { locale, page, number, kicker, title, lead } = Astro.props;
+---
+
+<section class="border-b border-border bg-surface-alt/60 pt-8 pb-14 sm:pt-10 sm:pb-20">
+  <div class="mx-auto max-w-6xl px-gutter">
+    <Breadcrumbs locale={locale} page={page} />
+    <SectionHeading
+      number={number}
+      kicker={kicker}
+      title={title}
+      intro={lead}
+      level={1}
+      class="mt-7"
+    />
+  </div>
+</section>

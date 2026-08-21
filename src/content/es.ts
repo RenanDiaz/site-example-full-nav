@@ -21,7 +21,7 @@ export const es = {
     lightboxClose: 'Cerrar vista ampliada',
     lightboxPrev: 'Foto anterior',
     lightboxNext: 'Foto siguiente',
-    ratingLabel: 'Calificación: 5 de 5 estrellas',
+    ratingLabel: 'Calificación: {rating} de 5 estrellas',
     requiredField: 'obligatorio',
     servicesJump: 'Ir a la línea de servicio',
   },
@@ -221,6 +221,13 @@ export const es = {
             'Responsabilidad general por dos millones y cobertura de servicio de bebidas alcohólicas. La mayoría de los salones de Orlando lo exigen: le mandamos el certificado con su nombre.',
         },
       },
+    },
+    reviews: {
+      kicker: 'Opiniones',
+      number: '06',
+      title: 'Lo que dicen quienes ya nos contrataron',
+      intro:
+        'Seis opiniones completas, sin editar: novias, coordinadores de eventos, mamás de quinceañera y clientes de catering para llevar.',
     },
     cta: {
       title: 'La degustación es gratis y es con la chef',

@@ -1,18 +1,47 @@
 ---
 /**
- * Cuerpo de la página, compartido por las dos rutas de idioma. Las páginas de
- * `src/pages/` solo pasan el locale.
+ * Galería. La plantilla arma la lista de categorías desde las traducciones, así
+ * que los botones del filtro y las categorías del contenido no pueden
+ * desalinearse: `GalleryCategory` se deriva de `gallery.categories` en es/en.
  */
+import { gallery, type GalleryCategory } from '../content/gallery';
 import type { Locale } from '../content/types';
+import { useTranslations } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FinalCTA from '../sections/FinalCTA.astro';
+import GalleryGrid from '../sections/GalleryGrid.astro';
+import PageHeader from '../sections/PageHeader.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const categories = (Object.keys(t.gallery.categories) as GalleryCategory[]).map((key) => ({
+  key,
+  label: t.gallery.categories[key],
+}));
 ---
 
 <BaseLayout locale={locale} page="gallery">
-  <h1 class="mx-auto max-w-6xl px-gutter py-section text-heading text-primary">Gallery</h1>
+  <PageHeader
+    locale={locale}
+    page="gallery"
+    number={t.gallery.intro.number}
+    kicker={t.gallery.intro.kicker}
+    title={t.gallery.intro.title}
+    lead={t.gallery.intro.lead}
+  />
+
+  <GalleryGrid locale={locale} images={gallery} categories={categories} />
+
+  <FinalCTA
+    locale={locale}
+    title={t.home.finalCta.title}
+    text={t.home.finalCta.text}
+    ctaQuote={t.home.finalCta.ctaQuote}
+    ctaCall={t.home.finalCta.ctaCall}
+  />
 </BaseLayout>

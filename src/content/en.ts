@@ -19,7 +19,7 @@ export const en: Messages = {
     lightboxClose: 'Close enlarged view',
     lightboxPrev: 'Previous photo',
     lightboxNext: 'Next photo',
-    ratingLabel: 'Rating: 5 out of 5 stars',
+    ratingLabel: 'Rating: {rating} out of 5 stars',
     requiredField: 'required',
     servicesJump: 'Jump to service line',
   },
@@ -219,6 +219,13 @@ export const en: Messages = {
             'Two million in general liability plus alcohol service coverage. Most Orlando venues require it: we send the certificate naming them.',
         },
       },
+    },
+    reviews: {
+      kicker: 'Reviews',
+      number: '06',
+      title: 'What the people who hired us say',
+      intro:
+        'Six full reviews, unedited: brides, event coordinators, quinceañera mothers and drop-off catering clients.',
     },
     cta: {
       title: 'The tasting is free and it is with the chef',

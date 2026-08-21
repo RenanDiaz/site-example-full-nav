@@ -89,3 +89,14 @@ void _routesAreBilingual;
  */
 const _everyPageHasMeta: Exact<keyof Messages['pages'], PageKey> = true;
 void _everyPageHasMeta;
+
+/**
+ * Reemplaza `{claves}` en un texto de traducción.
+ * Los textos con placeholders (ej. `services.labels.guestsRange`) existen para
+ * que el orden de las palabras lo decida cada idioma, no el componente.
+ */
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? String(values[key]) : match,
+  );
+}

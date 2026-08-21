@@ -1,18 +1,123 @@
 ---
 /**
- * Cuerpo de la página, compartido por las dos rutas de idioma. Las páginas de
- * `src/pages/` solo pasan el locale.
+ * Nosotros. Para un servicio de eventos la confianza ES la decisión de compra,
+ * así que esta página carga peso real: historia, equipo, qué nos distingue,
+ * licencias con los papeles concretos y los seis testimonios completos.
  */
-import type { Locale } from '../content/types';
+import marisolImage from '../assets/placeholders/about-marisol.jpg';
+import teamImage from '../assets/placeholders/about-team.jpg';
+import { business } from '../content/business';
+import { testimonials } from '../content/testimonials';
+import type { IconName, Locale } from '../content/types';
+import { useTranslations } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FinalCTA from '../sections/FinalCTA.astro';
+import PageHeader from '../sections/PageHeader.astro';
+import Story from '../sections/Story.astro';
+import Testimonials from '../sections/Testimonials.astro';
+import TextWithImage from '../sections/TextWithImage.astro';
+import ValueGrid, { type ValueItem } from '../sections/ValueGrid.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+/*
+ * Los íconos viven aquí y no en `es.ts`/`en.ts`: son datos, no texto, y no se
+ * traducen. Las claves son las mismas del contenido, así que agregar un punto
+ * en los dos idiomas sin darle ícono es un error de TypeScript.
+ */
+const differenceIcons: Record<keyof typeof t.about.difference.items, IconName> = {
+  tasting: 'chef',
+  scratch: 'utensils',
+  bilingual: 'users',
+  oneContact: 'phone',
+};
+
+const credentialIcons: Record<keyof typeof t.about.credentials.items, IconName> = {
+  license: 'shield',
+  kitchen: 'utensils',
+  foodSafety: 'award',
+  insurance: 'check',
+};
+
+const toItems = <K extends string>(
+  source: Record<K, { title: string; description: string }>,
+  icons: Record<K, IconName>,
+): readonly ValueItem[] =>
+  (Object.keys(icons) as K[]).map((key) => ({
+    icon: icons[key],
+    title: source[key].title,
+    description: source[key].description,
+  }));
 ---
 
 <BaseLayout locale={locale} page="about">
-  <h1 class="mx-auto max-w-6xl px-gutter py-section text-heading text-primary">About</h1>
+  <PageHeader
+    locale={locale}
+    page="about"
+    number={t.about.intro.number}
+    kicker={t.about.intro.kicker}
+    title={t.about.intro.title}
+    lead={t.about.intro.lead}
+  />
+
+  <Story
+    number={t.about.story.number}
+    kicker={t.about.story.kicker}
+    title={t.about.story.title}
+    paragraphs={t.about.story.paragraphs}
+    quote={t.about.story.quote}
+    author={business.owner}
+    authorRole={t.about.story.ownerRole}
+    image={marisolImage}
+    imageAlt={t.about.story.imageAlt}
+  />
+
+  <TextWithImage
+    number={t.about.team.number}
+    kicker={t.about.team.kicker}
+    title={t.about.team.title}
+    paragraphs={t.about.team.paragraphs}
+    image={teamImage}
+    imageAlt={t.about.team.imageAlt}
+    imageFirst
+    alt
+  />
+
+  <ValueGrid
+    number={t.about.difference.number}
+    kicker={t.about.difference.kicker}
+    title={t.about.difference.title}
+    items={toItems(t.about.difference.items, differenceIcons)}
+  />
+
+  <ValueGrid
+    number={t.about.credentials.number}
+    kicker={t.about.credentials.kicker}
+    title={t.about.credentials.title}
+    intro={t.about.credentials.intro}
+    items={toItems(t.about.credentials.items, credentialIcons)}
+    onDark
+    boxed
+  />
+
+  <Testimonials
+    locale={locale}
+    items={testimonials}
+    number={t.about.reviews.number}
+    kicker={t.about.reviews.kicker}
+    title={t.about.reviews.title}
+    intro={t.about.reviews.intro}
+  />
+
+  <FinalCTA
+    locale={locale}
+    title={t.about.cta.title}
+    text={t.about.cta.text}
+    ctaQuote={t.about.cta.ctaQuote}
+  />
 </BaseLayout>

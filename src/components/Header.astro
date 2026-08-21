@@ -8,12 +8,21 @@
  */
 import { business } from '../content/business';
 import type { Locale } from '../content/types';
-import { altPath, navOrder, otherLocale, path, useTranslations, type PageKey } from '../i18n';
+import {
+  altPath,
+  localeHome,
+  navOrder,
+  otherLocale,
+  path,
+  useTranslations,
+  type PageKey,
+} from '../i18n';
 import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
-  page: PageKey;
+  /** `undefined` = ningún elemento activo (páginas fuera del paquete). */
+  page?: PageKey;
 }
 
 const { locale, page } = Astro.props;
@@ -68,7 +77,7 @@ const links = navOrder.map((key) => ({
 
     <div class="flex items-center gap-2 sm:gap-3">
       <a
-        href={altPath(page, locale)}
+        href={page ? altPath(page, locale) : localeHome(otherLocale(locale))}
         class="rounded-pill border border-border px-3 py-1.5 font-display text-xs font-semibold tracking-widest uppercase transition-colors hover:border-primary hover:text-primary"
         aria-label={t.a11y.langSwitch}
         hreflang={otherLocale(locale)}

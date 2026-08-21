@@ -1,18 +1,72 @@
 ---
 /**
- * Cuerpo de la página, compartido por las dos rutas de idioma. Las páginas de
- * `src/pages/` solo pasan el locale.
+ * Inicio. Compartida por `/` (es) y `/en/` (en): las páginas de `src/pages/`
+ * solo pasan el locale.
+ *
+ * Esta plantilla es la que lee los archivos de contenido y reparte los datos a
+ * las secciones por props. Las secciones no leen configuración global, así que
+ * se pueden reordenar o reutilizar entre páginas y entre clientes.
  */
+import { business } from '../content/business';
+import { gallery } from '../content/gallery';
+import { services } from '../content/services';
+import { testimonials } from '../content/testimonials';
 import type { Locale } from '../content/types';
+import { useTranslations } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FinalCTA from '../sections/FinalCTA.astro';
+import GalleryPreview from '../sections/GalleryPreview.astro';
+import Hero from '../sections/Hero.astro';
+import ServicesSummary from '../sections/ServicesSummary.astro';
+import Testimonials from '../sections/Testimonials.astro';
+import TrustStrip from '../sections/TrustStrip.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+/*
+ * Seis fotos en el inicio (la galería completa vive en su propia página), pero
+ * repartidas: primero una de cada categoría y luego se rellena. Con un
+ * `slice(0, 6)` salían seis bodas y el inicio no mostraba el rango del negocio.
+ */
+const preview: (typeof gallery)[number][] = [];
+const categoriesShown = new Set<string>();
+for (const image of gallery) {
+  if (preview.length === 6) break;
+  if (categoriesShown.has(image.category)) continue;
+  categoriesShown.add(image.category);
+  preview.push(image);
+}
+for (const image of gallery) {
+  if (preview.length === 6) break;
+  if (!preview.includes(image)) preview.push(image);
+}
+// Dos testimonios en el inicio; los seis están en Nosotros.
+const featured = testimonials.slice(0, 2);
 ---
 
 <BaseLayout locale={locale} page="home">
-  <h1 class="mx-auto max-w-6xl px-gutter py-section text-heading text-primary">Home</h1>
+  <Hero locale={locale} stats={business.stats} />
+  <ServicesSummary locale={locale} items={services} />
+  <TrustStrip locale={locale} stats={business.stats} />
+  <GalleryPreview locale={locale} images={preview} />
+  <Testimonials
+    locale={locale}
+    items={featured}
+    number={t.home.testimonials.number}
+    kicker={t.home.testimonials.kicker}
+    title={t.home.testimonials.title}
+    intro={t.home.testimonials.intro}
+  />
+  <FinalCTA
+    locale={locale}
+    title={t.home.finalCta.title}
+    text={t.home.finalCta.text}
+    ctaQuote={t.home.finalCta.ctaQuote}
+    ctaCall={t.home.finalCta.ctaCall}
+  />
 </BaseLayout>

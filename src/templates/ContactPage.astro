@@ -1,18 +1,31 @@
 ---
 /**
- * Cuerpo de la página, compartido por las dos rutas de idioma. Las páginas de
- * `src/pages/` solo pasan el locale.
+ * Contacto. El formulario y los datos del negocio; el mapa se carga al clic.
  */
+import { services } from '../content/services';
 import type { Locale } from '../content/types';
+import { useTranslations } from '../i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactSection from '../sections/ContactSection.astro';
+import PageHeader from '../sections/PageHeader.astro';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const t = useTranslations(locale);
 ---
 
 <BaseLayout locale={locale} page="contact">
-  <h1 class="mx-auto max-w-6xl px-gutter py-section text-heading text-primary">Contact</h1>
+  <PageHeader
+    locale={locale}
+    page="contact"
+    number={t.contact.intro.number}
+    kicker={t.contact.intro.kicker}
+    title={t.contact.intro.title}
+    lead={t.contact.intro.lead}
+  />
+
+  <ContactSection locale={locale} services={services} />
 </BaseLayout>
