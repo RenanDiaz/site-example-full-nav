@@ -1,0 +1,131 @@
+---
+/**
+ * Contacto: formulario a la izquierda y los datos del negocio a la derecha —
+ * teléfono, WhatsApp, correo, cocina, horario, zonas y tiempo de respuesta.
+ */
+import { business } from '../content/business';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import type { ServiceKey } from '../content/services';
+import type { Locale, Service } from '../content/types';
+import { lt, useTranslations } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  services: readonly Service<ServiceKey>[];
+}
+
+const { locale, services } = Astro.props;
+const t = useTranslations(locale);
+const info = t.contact.info;
+const waHref = `https://wa.me/${business.whatsapp}?text=${encodeURIComponent(t.cta.whatsappMessage)}`;
+---
+
+<section class="py-section">
+  <div class="mx-auto grid max-w-6xl gap-14 px-gutter lg:grid-cols-[1fr_22rem] lg:gap-16">
+    <div>
+      <ContactForm locale={locale} services={services} />
+    </div>
+
+    <div class="space-y-8">
+      <ul class="space-y-5">
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.callTitle}
+          </p>
+          <a
+            href={`tel:${business.phone}`}
+            class="mt-1.5 flex items-center gap-2.5 font-display text-subheading font-semibold text-primary hover:text-accent-strong"
+          >
+            <Icon name="phone" size={19} />
+            {business.phoneDisplay}
+          </a>
+          <p class="mt-1 text-sm text-text-muted">{info.callHint}</p>
+        </li>
+
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.whatsappTitle}
+          </p>
+          <a
+            href={waHref}
+            rel="noopener noreferrer"
+            target="_blank"
+            class="mt-1.5 flex items-center gap-2.5 font-display font-semibold text-primary hover:text-accent-strong"
+          >
+            <Icon name="whatsapp" size={19} />
+            {info.whatsappAction}
+          </a>
+          <p class="mt-1 text-sm text-text-muted">{info.whatsappHint}</p>
+        </li>
+
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.emailTitle}
+          </p>
+          <a
+            href={`mailto:${business.email}`}
+            class="mt-1.5 flex items-center gap-2.5 break-all font-display font-semibold text-primary hover:text-accent-strong"
+          >
+            <Icon name="mail" size={19} />
+            {business.email}
+          </a>
+        </li>
+
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.addressTitle}
+          </p>
+          <p class="mt-1.5 flex items-start gap-2.5 text-text">
+            <Icon name="map-pin" size={19} class="mt-1 shrink-0 text-primary" />
+            <span>
+              {business.address.street}<br />
+              {business.address.city}, {business.address.stateCode} {business.address.zip}
+            </span>
+          </p>
+          <p class="mt-1 text-sm text-text-muted">{info.addressHint}</p>
+        </li>
+
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.hoursTitle}
+          </p>
+          <ul class="mt-1.5 space-y-1 text-text">
+            {
+              business.hours.map((h) => (
+                <li class="flex justify-between gap-4">
+                  <span>{lt(locale, h.label)}</span>
+                  <span class="tabular-nums">{h.display}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-1.5 text-sm text-text-muted">{lt(locale, business.closedNote)}</p>
+        </li>
+
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.responseTitle}
+          </p>
+          <p class="mt-1.5 flex items-start gap-2.5 text-text">
+            <Icon name="clock" size={19} class="mt-1 shrink-0 text-primary" />
+            <span>{info.responseText}</span>
+          </p>
+        </li>
+
+        <li>
+          <p class="font-display text-kicker font-semibold tracking-widest uppercase text-accent-strong">
+            {info.areaTitle}
+          </p>
+          <p class="mt-1.5 text-text">{business.serviceArea.join(' · ')}</p>
+          <p class="mt-1 text-sm text-text-muted">{info.areaHint}</p>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="mx-auto mt-14 max-w-6xl px-gutter">
+    <MapEmbed locale={locale} />
+  </div>
+</section>
