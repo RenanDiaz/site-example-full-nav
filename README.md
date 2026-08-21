@@ -100,6 +100,10 @@ Todo el contenido vive en `src/content/` y la identidad visual en
    documentados en el encabezado del archivo.
    Si cambias de fuentes, instala los paquetes `@fontsource-variable/*` nuevos y
    actualiza los imports y los `preload` en `src/layouts/BaseLayout.astro`.
+   > **El único color que hay que cambiar en dos lugares** es el
+   > `<meta name="theme-color">` de `src/layouts/BaseLayout.astro`: el navegador
+   > necesita el valor en el HTML para pintar su barra antes de leer el CSS.
+   > Debe coincidir con `--color-primary`.
 10. **Dominio** — cambia `SITE` en `astro.config.ts` y el `name` en
     `wrangler.jsonc`. De `SITE` salen canonical, hreflang, Open Graph, JSON-LD,
     `sitemap.xml` y `robots.txt`: es un solo lugar.
