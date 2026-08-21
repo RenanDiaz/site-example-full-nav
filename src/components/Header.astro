@@ -1,7 +1,14 @@
 ---
 /**
- * Header sticky con navegación real de 5 páginas, estado activo según la ruta
- * y selector de idioma que lleva a la RUTA EQUIVALENTE (no al inicio).
+ * Header sticky en burdeos sólido (bg-primary) con navegación real de 5
+ * páginas, estado activo según la ruta y selector de idioma que lleva a la
+ * RUTA EQUIVALENTE (no al inicio).
+ *
+ * Identidad: barra oscura opaca (sin translucidez ni blur), marca con sello
+ * cuadrado en azafrán, enlace activo marcado con un punto cuadrado de acento
+ * (no subrayado) y menú móvil como overlay de pantalla completa en burdeos.
+ * En móvil la barra del navegador (theme-color, mismo burdeos) y el header
+ * quedan continuos.
  *
  * Tanto los enlaces como el selector salen de `routes` en `src/i18n.ts`: no hay
  * un segundo lugar donde una ruta pueda quedar desalineada.
@@ -36,9 +43,7 @@ const links = navOrder.map((key) => ({
 }));
 ---
 
-<header
-  class="sticky top-0 z-40 border-b border-border bg-surface/92 backdrop-blur-md"
->
+<header class="sticky top-0 z-40 border-b border-primary-strong bg-primary">
   <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-gutter lg:h-18">
     <a
       href={path('home', locale)}
@@ -46,12 +51,12 @@ const links = navOrder.map((key) => ({
       aria-label={business.name}
     >
       <span
-        class="grid size-9 shrink-0 place-items-center rounded-full border-2 border-accent text-primary"
+        class="grid size-9 shrink-0 place-items-center rounded-card bg-accent text-on-accent"
         aria-hidden="true"
       >
         <Icon name="utensils" size={17} />
       </span>
-      <span class="font-display text-lg leading-none font-semibold tracking-tight text-primary">
+      <span class="font-display text-lg leading-none font-semibold tracking-tight text-on-primary">
         {business.name}
       </span>
     </a>
@@ -63,12 +68,11 @@ const links = navOrder.map((key) => ({
             href={link.href}
             aria-current={link.current ? 'page' : undefined}
             class:list={[
-              'font-display text-sm font-medium transition-colors',
-              link.current
-                ? 'text-primary underline decoration-accent decoration-2 underline-offset-8'
-                : 'text-text-muted hover:text-primary',
+              'inline-flex items-center gap-2 font-display text-sm font-medium transition-colors',
+              link.current ? 'text-accent-soft' : 'text-surface-alt hover:text-accent-soft',
             ]}
           >
+            {link.current && <span class="size-1.5 bg-accent" aria-hidden="true" />}
             {link.label}
           </a>
         ))
@@ -78,7 +82,7 @@ const links = navOrder.map((key) => ({
     <div class="flex items-center gap-2 sm:gap-3">
       <a
         href={page ? altPath(page, locale) : localeHome(otherLocale(locale))}
-        class="rounded-pill border border-border px-3 py-1.5 font-display text-xs font-semibold tracking-widest uppercase transition-colors hover:border-primary hover:text-primary"
+        class="rounded-pill border border-accent-soft/50 px-3 py-1.5 font-display text-xs font-semibold tracking-widest text-surface-alt uppercase transition-colors hover:border-accent-soft hover:text-accent-soft"
         aria-label={t.a11y.langSwitch}
         hreflang={otherLocale(locale)}
       >
@@ -87,7 +91,7 @@ const links = navOrder.map((key) => ({
 
       <a
         href={path('contact', locale)}
-        class="hidden rounded-card bg-accent px-4 py-2.5 font-display text-sm font-semibold text-on-accent transition-colors hover:bg-accent-strong hover:text-white md:inline-block"
+        class="hidden rounded-card bg-accent px-4 py-2.5 font-display text-sm font-semibold text-on-accent transition-colors hover:bg-accent-soft md:inline-block"
       >
         {t.nav.quote}
       </a>
@@ -95,7 +99,7 @@ const links = navOrder.map((key) => ({
       <mobile-menu class="lg:hidden">
         <button
           type="button"
-          class="grid size-10 place-items-center rounded-card text-primary"
+          class="grid size-10 place-items-center rounded-card text-on-primary"
           aria-expanded="false"
           aria-controls="mobile-nav"
           data-open-label={t.a11y.openMenu}
@@ -109,30 +113,41 @@ const links = navOrder.map((key) => ({
     </div>
   </div>
 
+  {/* Overlay de pantalla completa bajo la barra (h-16 en móvil); el body queda
+      bloqueado mientras está abierto. pb-24 deja libre la barra fija de CTA. */}
   <nav
     id="mobile-nav"
-    class="hidden border-t border-border bg-surface lg:hidden"
+    class="fixed inset-x-0 top-16 bottom-0 z-30 hidden overflow-y-auto bg-primary lg:hidden"
     aria-label={t.a11y.mainNav}
   >
-    <ul class="mx-auto max-w-6xl px-gutter py-1">
-      {
-        links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              aria-current={link.current ? 'page' : undefined}
-              class:list={[
-                'flex items-center justify-between border-b border-border py-3.5 font-display text-base font-medium last:border-b-0',
-                link.current ? 'text-accent-strong' : 'text-text',
-              ]}
-            >
-              {link.label}
-              {link.current && <Icon name="check" size={18} />}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="mx-auto max-w-6xl px-gutter py-4 pb-24">
+      <ul>
+        {
+          links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={link.current ? 'page' : undefined}
+                class:list={[
+                  'flex items-center justify-between border-b border-primary-strong py-4 font-display text-xl font-semibold',
+                  link.current ? 'text-accent-soft' : 'text-on-primary',
+                ]}
+              >
+                {link.label}
+                {link.current && <Icon name="check" size={20} />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <a
+        href={path('contact', locale)}
+        class="mt-6 block rounded-card bg-accent px-4 py-3 text-center font-display text-base font-semibold text-on-accent transition-colors hover:bg-accent-soft"
+      >
+        {t.nav.quote}
+      </a>
+    </div>
   </nav>
 </header>
 
@@ -152,6 +167,9 @@ const links = navOrder.map((key) => ({
         button.querySelector<HTMLElement>('[data-icon="open"]')!.hidden = open;
         button.querySelector<HTMLElement>('[data-icon="close"]')!.hidden = !open;
         panel.classList.toggle('hidden', !open);
+        // El overlay ocupa la pantalla: sin esto el contenido de atrás sigue
+        // haciendo scroll debajo.
+        document.body.classList.toggle('overflow-hidden', open);
       };
 
       button.addEventListener('click', () => {
@@ -167,6 +185,12 @@ const links = navOrder.map((key) => ({
           setOpen(false);
           button.focus();
         }
+      });
+
+      // Si el viewport cruza a escritorio con el overlay abierto, el CSS lo
+      // oculta (lg:hidden) pero el body seguiría bloqueado: se cierra aquí.
+      window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => {
+        if (e.matches) setOpen(false);
       });
     }
   }

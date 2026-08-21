@@ -16,7 +16,8 @@
  *   text/surface 16.5 · text-muted/surface 8.1 · text/surface-alt 14.7 ·
  *   primary/surface 14.7 (el titular del hero partido) ·
  *   text-muted/surface-alt 7.2 · on-primary/primary 15.0 ·
- *   on-accent/accent 5.6 · accent-strong/surface 5.7 ·
+ *   on-accent/accent 5.6 · on-accent/accent-soft 10.2 (hover del CTA del header) ·
+ *   accent-strong/surface 5.7 ·
  *   accent-strong/surface-alt 5.0 · accent-soft/primary 9.1 ·
  *   surface-alt/primary 13.0
  * Si cambias la paleta, vuelve a verificar el contraste (ver README).
