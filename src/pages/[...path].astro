@@ -1,0 +1,11 @@
+---
+import { allRoutes } from '../lib/routes';
+export function getStaticPaths() {
+  return allRoutes().map((route) => ({ params: { path: route.param }, props: route }));
+}
+const { page, lang, path, sections } = Astro.props;
+---
+<html lang={lang}><body>
+  <h1>{page} / {lang} / {path}</h1>
+  <ul>{sections.map((s) => <li>{s.id}{s.variant ? `:${s.variant}` : ''}</li>)}</ul>
+</body></html>

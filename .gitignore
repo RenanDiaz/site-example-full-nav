@@ -1,0 +1,27 @@
+# build
+dist/
+.astro/
+.wrangler/
+
+# deps
+node_modules/
+.pnpm-store/
+
+# env — nunca commitear credenciales
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# editor / os
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
