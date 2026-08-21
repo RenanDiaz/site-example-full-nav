@@ -6,6 +6,9 @@
  * las migas de pan y el sitemap. Agregar o quitar una página es editar esta
  * tabla (y el archivo en `src/pages/`), nada más.
  */
+import { en } from './content/en';
+import type { Messages } from './content/es';
+import { es } from './content/es';
 import type { Exact, Locale, LocalizedText } from './content/types';
 
 export const locales: readonly Locale[] = ['es', 'en'];
@@ -57,16 +60,32 @@ export const localeTag: Record<Locale, { lang: string; og: string }> = {
   en: { lang: 'en', og: 'en_US' },
 };
 
+const messages: Record<Locale, Messages> = { es, en };
+
+/** Todos los textos del idioma dado. */
+export function useTranslations(locale: Locale): Messages {
+  return messages[locale];
+}
+
 /** Resuelve un `LocalizedText` al idioma dado. */
 export function lt(locale: Locale, text: LocalizedText): string {
   return text[locale];
 }
 
-/**
- * Candado: cada ruta de `routes` DEBE tener slug en los dos idiomas.
- * (El `satisfies` de arriba ya lo exige; esto deja el error explícito si
- * alguien afloja el `satisfies`.)
+/* ─── Candados de build ──────────────────────────────────────────────────────
+ * Ninguno de estos dos genera código: si dejan de cumplirse, `astro check`
+ * falla señalando la clave exacta que sobra o falta.
  */
-type _RoutesAreBilingual = Exact<keyof (typeof routes)[PageKey], Locale>;
-const _routesAreBilingual: _RoutesAreBilingual = true;
+
+/** Cada ruta de `routes` DEBE tener slug en los dos idiomas. */
+const _routesAreBilingual: Exact<keyof (typeof routes)[PageKey], Locale> = true;
 void _routesAreBilingual;
+
+/**
+ * Cada página DEBE tener sus meta escritas en ambos idiomas, y no puede haber
+ * meta de una página que no exista en `routes`. Agregar una página sin su
+ * título y descripción propios rompe el build — que es justo lo que queremos:
+ * las meta son "escritas por página", no generadas con plantilla.
+ */
+const _everyPageHasMeta: Exact<keyof Messages['pages'], PageKey> = true;
+void _everyPageHasMeta;
