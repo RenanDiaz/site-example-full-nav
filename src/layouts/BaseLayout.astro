@@ -1,0 +1,45 @@
+---
+/**
+ * Layout base. En este primer paso solo resuelve el documento, el idioma y la
+ * navegación desde `routes`; el <head> completo (SEO, hreflang, Open Graph,
+ * JSON-LD), el header real y el footer llegan en el paso de layout.
+ */
+import type { Locale } from '../content/types';
+import { altPath, localeTag, navOrder, otherLocale, path, type PageKey } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  page: PageKey;
+}
+
+const { locale, page } = Astro.props;
+---
+
+<!doctype html>
+<html lang={localeTag[locale].lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page} · {locale}</title>
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <nav>
+      <ul>
+        {
+          navOrder.map((key) => (
+            <li>
+              <a href={path(key, locale)} aria-current={key === page ? 'page' : undefined}>
+                {key}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={altPath(page, locale)}>{otherLocale(locale).toUpperCase()}</a>
+    </nav>
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>

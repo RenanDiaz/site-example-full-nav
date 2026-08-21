@@ -1,0 +1,18 @@
+---
+/**
+ * Cuerpo de la página, compartido por las dos rutas de idioma. Las páginas de
+ * `src/pages/` solo pasan el locale.
+ */
+import type { Locale } from '../content/types';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale} page="services">
+  <h1>Services</h1>
+</BaseLayout>
