@@ -19,7 +19,7 @@ export const en: Messages = {
     lightboxClose: 'Close enlarged view',
     lightboxPrev: 'Previous photo',
     lightboxNext: 'Next photo',
-    ratingLabel: 'Rating: 5 out of 5 stars',
+    ratingLabel: 'Rating: {rating} out of 5 stars',
     requiredField: 'required',
     servicesJump: 'Jump to service line',
   },

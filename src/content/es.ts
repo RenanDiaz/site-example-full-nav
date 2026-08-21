@@ -21,7 +21,7 @@ export const es = {
     lightboxClose: 'Cerrar vista ampliada',
     lightboxPrev: 'Foto anterior',
     lightboxNext: 'Foto siguiente',
-    ratingLabel: 'Calificación: 5 de 5 estrellas',
+    ratingLabel: 'Calificación: {rating} de 5 estrellas',
     requiredField: 'obligatorio',
     servicesJump: 'Ir a la línea de servicio',
   },

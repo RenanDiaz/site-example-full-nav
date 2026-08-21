@@ -10,6 +10,13 @@ const SITE = 'https://site-example-full-nav.renandiazreyes.workers.dev';
 export default defineConfig({
   site: SITE,
   output: 'static',
+
+  build: {
+    // El sitio tiene una sola hoja de estilos de ~8 KB y era la única petición
+    // que bloqueaba el render. En línea se ahorra ese viaje de ida y vuelta;
+    // el HTML crece 8 KB que se comprimen con gzip.
+    inlineStylesheets: 'always',
+  },
   // imageService 'compile': las imágenes se optimizan con sharp durante el
   // build (sitio estático) — no requiere el binding de Cloudflare Images.
   adapter: cloudflare({ imageService: 'compile' }),

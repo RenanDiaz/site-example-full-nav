@@ -6,7 +6,7 @@
 import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import type { Locale, Testimonial } from '../content/types';
-import { lt, useTranslations } from '../i18n';
+import { fill, lt, useTranslations } from '../i18n';
 
 interface Props {
   locale: Locale;
@@ -34,7 +34,12 @@ const t = useTranslations(locale);
           <li
             class="flex flex-col rounded-card border border-border bg-surface p-7 sm:p-8"
           >
-            <p class="flex gap-0.5 text-accent" aria-label={t.a11y.ratingLabel}>
+            {/* role="img": aria-label está prohibido en <p> (rol genérico). */}
+            <p
+              class="flex gap-0.5 text-accent"
+              role="img"
+              aria-label={fill(t.a11y.ratingLabel, { rating: item.rating })}
+            >
               {Array.from({ length: item.rating }).map(() => (
                 <Icon name="star" size={16} />
               ))}
