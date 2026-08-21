@@ -21,6 +21,15 @@ export default defineConfig({
   // build (sitio estático) — no requiere el binding de Cloudflare Images.
   adapter: cloudflare({ imageService: 'compile' }),
 
+  // El sitio no usa `Astro.session` en ninguna página ni en el endpoint del
+  // formulario. Sin esto, `@astrojs/cloudflare` activa las sesiones por
+  // defecto y agrega al wrangler.json generado un binding KV `SESSION` sin
+  // `id`; en el build de Cloudflare (no interactivo) wrangler intenta crear
+  // el namespace `<worker>-session` en cada deploy y, cuando ya existe,
+  // aborta con «a namespace with this account ID and title already exists
+  // [code: 10014]». Ver la sección de deploy en el README.
+  session: false,
+
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'en'],

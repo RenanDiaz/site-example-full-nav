@@ -198,6 +198,39 @@ npx wrangler login
 pnpm deploy        # astro check + build + wrangler deploy
 ```
 
+### Si el deploy falla con «a namespace with this account ID and title already exists»
+
+```
+Provisioning SESSION (KV Namespace)...
+🌀 Creating new KV Namespace "site-example-full-nav-session"...
+✘ [ERROR] A request to the Cloudflare API (…/storage/kv/namespaces) failed.
+  a namespace with this account ID and title already exists [code: 10014]
+```
+
+`@astrojs/cloudflare` activa las sesiones de Astro por defecto y, para
+guardarlas, agrega al `wrangler.json` generado un binding KV `SESSION` **sin
+`id`**. Un binding sin `id` dispara el aprovisionamiento automático de wrangler:
+en un entorno no interactivo (el build de Cloudflare, CI) crea el namespace
+`<nombre-del-worker>-session` sin preguntar. La primera vez funciona, pero el
+`id` queda solo en Cloudflare y no en el repo, así que el siguiente deploy
+vuelve a intentar crearlo con el mismo nombre y la API responde `10014`. Sin
+tocar nada, todos los deploys siguientes fallan igual.
+
+Este repo lo evita con `session: false` en `astro.config.ts`: el sitio no usa
+`Astro.session` en ninguna página ni en el endpoint del formulario, así que no
+se genera el binding y no hay nada que aprovisionar. Borra el namespace que
+quedó huérfano de un intento anterior en el dashboard → **Storage & Databases**
+→ **KV** (o con `npx wrangler kv namespace delete site-example-full-nav-session`;
+`npx wrangler kv namespace list` los muestra todos).
+
+Si algún día el sitio sí necesita sesiones, no basta con quitar `session: false`:
+hay que crear el namespace una vez y fijar su `id` en `wrangler.jsonc` para que
+wrangler lo reutilice en vez de crearlo en cada deploy.
+
+```jsonc
+"kv_namespaces": [{ "binding": "SESSION", "id": "<id-del-namespace>" }]
+```
+
 ### Si el deploy sale bien pero no aparece ningún enlace
 
 El dashboard muestra `No URLs enabled` y, en *Domains and routes*, `workers.dev
