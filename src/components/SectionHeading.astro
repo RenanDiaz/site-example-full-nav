@@ -1,0 +1,46 @@
+---
+/**
+ * Encabezado de sección. Misma API que en el template de una página, más
+ * `level` (allá todas las secciones eran h2 porque había una sola página;
+ * aquí la primera sección de cada página es el h1).
+ */
+interface Props {
+  number: string;
+  kicker: string;
+  title: string;
+  intro?: string;
+  /** 1 para el encabezado principal de la página, 2 para las demás secciones. */
+  level?: 1 | 2;
+  /** Tono claro para secciones con fondo oscuro. */
+  onDark?: boolean;
+  class?: string;
+}
+
+const { number, kicker, title, intro, level = 2, onDark = false, class: className = '' } = Astro.props;
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+
+<div class={`max-w-3xl ${className}`}>
+  <p
+    class={`flex items-baseline gap-2.5 font-display text-kicker font-semibold uppercase ${
+      onDark ? 'text-accent-soft' : 'text-accent-strong'
+    }`}
+  >
+    <span class="font-normal opacity-70" aria-hidden="true">{number}</span>
+    {kicker}
+  </p>
+  <Tag
+    class={`mt-3 text-heading text-balance ${onDark ? 'text-surface' : 'text-primary'}`}
+  >
+    {title}
+  </Tag>
+  {
+    intro && (
+      <p
+        class={`mt-5 text-lead ${onDark ? 'text-surface-alt/85' : 'text-text-muted'}`}
+      >
+        {intro}
+      </p>
+    )
+  }
+</div>
