@@ -1,0 +1,71 @@
+/*
+ * ─── PALETA E IDENTIDAD DEL SITIO ────────────────────────────────────────────
+ *
+ * Este archivo ES la identidad visual del sitio. Cambia los valores de este
+ * bloque @theme y el sitio completo cambia de marca — no hay colores, fuentes
+ * ni tamaños hardcodeados en ningún componente.
+ *
+ * Tailwind 4 genera las utilidades a partir de estos tokens:
+ *   --color-primary  →  bg-primary, text-primary, border-primary, …
+ *   --font-display   →  font-display
+ *   --text-heading   →  text-heading
+ *   --spacing-section →  py-section, mt-section
+ *   --radius-card    →  rounded-card
+ *
+ * Contraste verificado WCAG AA (4.5:1 mínimo para texto normal):
+ *   text/surface 16.5 · text-muted/surface 8.1 · text/surface-alt 14.7 ·
+ *   text-muted/surface-alt 7.2 · on-primary/primary 15.0 ·
+ *   on-accent/accent 5.6 · accent-strong/surface 5.7 ·
+ *   accent-strong/surface-alt 5.0 · accent-soft/primary 9.1 ·
+ *   surface-alt/primary 13.0
+ * Si cambias la paleta, vuelve a verificar el contraste (ver README).
+ */
+
+@theme {
+  /* ── Colores de marca ── */
+  --color-primary: #4a1220; /* burdeos profundo — header, footer, botones */
+  --color-primary-strong: #310b15; /* variante oscura — hover, fondos densos */
+  --color-accent: #c8871a; /* azafrán — CTA, acentos */
+  --color-accent-strong: #8e5a0d; /* azafrán oscuro — texto de acento sobre claro */
+  --color-accent-soft: #f0c271; /* azafrán claro — acentos sobre fondos oscuros */
+
+  /* ── Superficies y texto ── */
+  --color-surface: #fffcf6; /* fondo base, crema */
+  --color-surface-alt: #f6eee0; /* fondo alterno, arena tibia */
+  --color-text: #241a1c; /* texto principal */
+  --color-text-muted: #5c4a4e; /* texto secundario */
+  --color-border: #e7daca; /* bordes y divisores */
+  --color-on-primary: #ffffff; /* texto sobre primary */
+  --color-on-accent: #241a1c; /* texto sobre accent — el azafrán pide tinta oscura */
+
+  /* ── Tipografía (cargada localmente vía @fontsource, ver BaseLayout) ── */
+  /* Relación invertida respecto al template de una página: allá el display es
+     serif y el cuerpo sans; aquí el display es una grotesca y el cuerpo serif. */
+  --font-display: 'Bricolage Grotesque Variable', 'Helvetica Neue', Arial, sans-serif;
+  /* Token de CUERPO. Se llama --font-sans por consistencia con el otro
+     template; en este sitio el cuerpo es un serif de texto. */
+  --font-sans: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+
+  /* ── Escala tipográfica fluida (móvil → escritorio) ── */
+  --text-display: clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.03em;
+  --text-heading: clamp(1.875rem, 1.4rem + 2.4vw, 3rem);
+  --text-heading--line-height: 1.06;
+  --text-heading--letter-spacing: -0.02em;
+  --text-subheading: clamp(1.25rem, 1.1rem + 0.8vw, 1.625rem);
+  --text-subheading--line-height: 1.25;
+  --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  --text-lead--line-height: 1.65;
+  --text-kicker: 0.8125rem;
+  --text-kicker--line-height: 1.2;
+  --text-kicker--letter-spacing: 0.16em;
+
+  /* ── Ritmo vertical y horizontal ── */
+  --spacing-section: clamp(4rem, 2.5rem + 7.5vw, 7.5rem);
+  --spacing-gutter: clamp(1rem, 0.5rem + 2vw, 1.5rem);
+
+  /* ── Radios ── */
+  --radius-card: 0.25rem; /* esquinas casi rectas: papelería, no software */
+  --radius-pill: 999px;
+}

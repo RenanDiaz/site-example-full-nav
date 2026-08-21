@@ -4,6 +4,10 @@
  * navegación desde `routes`; el <head> completo (SEO, hreflang, Open Graph,
  * JSON-LD), el header real y el footer llegan en el paso de layout.
  */
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/source-serif-4';
+import '../styles/global.css';
+
 import type { Locale } from '../content/types';
 import { altPath, localeTag, navOrder, otherLocale, path, type PageKey } from '../i18n';
 
@@ -23,7 +27,7 @@ const { locale, page } = Astro.props;
     <title>{page} · {locale}</title>
     <meta name="generator" content={Astro.generator} />
   </head>
-  <body>
+  <body class="bg-surface text-text">
     <nav>
       <ul>
         {
@@ -38,7 +42,7 @@ const { locale, page } = Astro.props;
       </ul>
       <a href={altPath(page, locale)}>{otherLocale(locale).toUpperCase()}</a>
     </nav>
-    <main id="main">
+    <main id="main" class="mx-auto max-w-6xl px-gutter py-section">
       <slot />
     </main>
   </body>

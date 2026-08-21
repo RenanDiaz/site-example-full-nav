@@ -1,0 +1,105 @@
+@import 'tailwindcss';
+@import './theme.css';
+
+/* Estilos base — comportamiento, no identidad (la identidad vive en theme.css) */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent-strong);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+}
+
+/*
+ * ─── DETALLE DE FIRMA DEL SITIO ──────────────────────────────────────────────
+ * La "carta de restaurante": nombre a la izquierda, puntos guía que rellenan el
+ * espacio y el dato duro (invitados, rango de precio) alineado a la derecha.
+ * Es el único detalle memorable del diseño y se repite en el resumen de
+ * servicios del inicio, en las cuatro secciones de /servicios y en los
+ * paquetes. Cero JavaScript: grid + un fondo de puntos repetido.
+ *
+ * En móvil se apila y los puntos desaparecen — un leader de 40px no comunica
+ * nada. A partir de 40rem aparece la fila completa.
+ */
+.menu-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.125rem 0.875rem;
+}
+
+.menu-row > .menu-row-leader {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .menu-row {
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+  }
+
+  .menu-row > .menu-row-leader {
+    display: block;
+    height: 0.4em;
+    background-image: radial-gradient(
+      circle at 50% 100%,
+      var(--color-accent-strong) 1px,
+      transparent 1.5px
+    );
+    background-size: 0.5rem 0.4em;
+    background-repeat: repeat-x;
+    opacity: 0.45;
+  }
+}
+
+.menu-row > .menu-row-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.menu-row > .menu-row-meta {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-accent-strong);
+}
