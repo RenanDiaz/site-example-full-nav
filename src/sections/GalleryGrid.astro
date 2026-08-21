@@ -83,7 +83,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? t.gallery.countOne : t.galle
 
       <light-box>
         <ul
-          class="mt-10 grid grid-cols-2 gap-3 [overflow-anchor:none] sm:gap-4 lg:grid-cols-3"
+          class="mt-10 grid grid-cols-2 gap-x-4 gap-y-9 [overflow-anchor:none] sm:gap-x-6 lg:grid-cols-3"
           aria-label={t.a11y.galleryResults}
           data-gallery-grid
         >
@@ -92,7 +92,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? t.gallery.countOne : t.galle
               <li data-category={item.category}>
                 <button
                   type="button"
-                  class="group relative block w-full overflow-hidden rounded-card"
+                  class="group block w-full text-left"
                   data-lightbox-index={index}
                   data-full-src={item.full.src}
                   data-full-width={item.full.options.width}
@@ -103,16 +103,18 @@ const countLabel = (n: number) => `${n} ${n === 1 ? t.gallery.countOne : t.galle
                   data-alt={lt(locale, item.alt)}
                   aria-label={`${t.gallery.openImage}: ${lt(locale, item.label)}`}
                 >
-                  <Image
-                    src={item.image}
-                    alt={lt(locale, item.alt)}
-                    widths={[400, 700]}
-                    sizes="(min-width: 1024px) 33vw, 50vw"
-                    loading="lazy"
-                    class="aspect-4/3 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                  />
+                  <span class="block overflow-hidden rounded-card">
+                    <Image
+                      src={item.image}
+                      alt={lt(locale, item.alt)}
+                      widths={[400, 700]}
+                      sizes="(min-width: 1024px) 33vw, 50vw"
+                      loading="lazy"
+                      class="aspect-4/5 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </span>
                   <span
-                    class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary-strong/90 to-transparent px-3 pt-10 pb-2.5 text-left font-display text-xs font-medium text-surface"
+                    class="mt-3 block border-t border-border pt-2.5 font-display text-xs text-text-muted transition-colors group-hover:text-accent-strong"
                   >
                     {lt(locale, item.label)}
                   </span>

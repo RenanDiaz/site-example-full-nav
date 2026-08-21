@@ -2,6 +2,11 @@
 /**
  * Muestra de la galería en el inicio. Recibe las fotos ya recortadas por la
  * página (seis), no lee la galería completa.
+ *
+ * Mosaico editorial: recortes verticales 4:5 y la columna del medio desplazada
+ * hacia abajo en escritorio, así la rejilla no lee como una cuadrícula de
+ * miniaturas. El pie de foto va DEBAJO de la imagen, como en una revista, no
+ * como texto blanco sobre un degradado encima de la foto.
  */
 import { Image } from 'astro:assets';
 import Icon from '../components/Icon.astro';
@@ -28,23 +33,22 @@ const t = useTranslations(locale);
       intro={t.home.gallery.intro}
     />
 
-    <ul class="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+    <ul class="mt-12 grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 lg:grid-cols-3">
       {
-        images.map((item) => (
-          <li class="relative overflow-hidden rounded-card">
+        images.map((item, index) => (
+          /* La columna del medio (índices 1, 4, …) baja en escritorio. */
+          <li class:list={[index % 3 === 1 && 'lg:mt-16']}>
             <Image
               src={item.image}
               alt={lt(locale, item.alt)}
               widths={[400, 700]}
               sizes="(min-width: 1024px) 33vw, 50vw"
               loading="lazy"
-              class="aspect-4/3 size-full object-cover"
+              class="aspect-4/5 w-full rounded-card object-cover"
             />
-            <span
-              class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary-strong/90 to-transparent px-3 pt-10 pb-2.5 font-display text-xs font-medium text-surface"
-            >
+            <p class="mt-3 border-t border-border pt-2.5 font-display text-xs text-text-muted">
               {lt(locale, item.label)}
-            </span>
+            </p>
           </li>
         ))
       }
@@ -52,7 +56,7 @@ const t = useTranslations(locale);
 
     <a
       href={path('gallery', locale)}
-      class="mt-9 inline-flex items-center gap-2 font-display text-base font-semibold text-accent-strong underline decoration-1 underline-offset-4 transition-colors hover:text-primary"
+      class="mt-12 inline-flex items-center gap-2 font-display text-base font-semibold text-accent-strong underline decoration-1 underline-offset-4 transition-colors hover:text-primary"
     >
       {t.home.gallery.cta}
       <Icon name="arrow-up-right" size={18} />

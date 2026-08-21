@@ -81,11 +81,11 @@ Todo el contenido vive en `src/content/` y la identidad visual en
 
    | Qué | Archivo | Dimensiones |
    | --- | --- | --- |
-   | Hero del inicio | `src/assets/placeholders/hero-event.jpg` | 1600 × 1067 (3:2) |
+   | Hero del inicio | `src/assets/placeholders/hero-event.jpg` | 1600 × 1200 (4:3) |
    | Retrato de la dueña | `src/assets/placeholders/about-marisol.jpg` | 1200 × 1500 (4:5) |
    | Equipo | `src/assets/placeholders/about-team.jpg` | 1400 × 933 (3:2) |
    | Una por servicio | `src/assets/placeholders/service-*.jpg` | 1200 × 800 (3:2) |
-   | Galería (18) | `src/assets/gallery/*.jpg` | 1200 × 900 (4:3) |
+   | Galería (18) | `src/assets/gallery/*.jpg` | 1200 × 1500 (4:5) |
    | Open Graph | `public/og.jpg` | 1200 × 630 |
    | Favicon | `public/favicon.svg` | vectorial |
    | Apple touch icon | `public/apple-touch-icon.png` | 180 × 180 |
@@ -93,6 +93,14 @@ Todo el contenido vive en `src/content/` y la identidad visual en
    Astro optimiza formato (WebP/AVIF) y tamaños automáticamente; usa originales
    de buena resolución (≥1200 px de ancho). **En un negocio visual, esto no es
    opcional: con placeholders el sitio no vende.**
+
+   > **Las dos que se recortan en dos direcciones.** La foto del hero ocupa la
+   > mitad derecha a sangre (casi cuadrada) en escritorio y una franja 2:1 en
+   > móvil, así que el motivo tiene que aguantar los dos recortes: deja aire
+   > alrededor y no pongas nada importante en los bordes. Las de la galería se
+   > muestran en vertical 4:5; una foto apaisada 4:3 pierde los costados.
+   > **Ninguna lleva texto encima**, así que no hay que preocuparse por el
+   > contraste sobre la imagen.
 9. **Paleta y tipografía** — edita **solo** `src/styles/theme.css`: colores,
    fuentes, escala tipográfica, espaciado y radios. El sitio entero cambia de
    identidad. Verifica el contraste AA (4.5:1 texto normal) — por ejemplo con
@@ -262,6 +270,11 @@ desde cada una de las cinco páginas, el filtro de la galería, el formulario
   de párrafos y de pasos. Además hay tres candados más: cada página tiene que
   tener meta propias en ambos idiomas, cada servicio su texto, y cada categoría
   de galería su nombre.
+- **Retícula editorial.** El diseño se apoya en un filete de 1px y un número de
+  sección colgado en su propia columna (`SectionHeading`), no en tarjetas
+  flotando sobre el fondo. El hero es partido —texto sobre crema a la izquierda,
+  foto a sangre a la derecha— así que **ninguna foto lleva texto encima** y el
+  contraste no depende de qué imagen suba el cliente.
 - **Sin framework de UI.** El menú móvil, el filtro de la galería, el lightbox,
   el mapa diferido y el formulario son Web Components pequeños; el resto es HTML
   estático. Por eso el sitio carga en menos de un segundo.
@@ -317,7 +330,8 @@ arreglo se pueda portar copiando un archivo en lugar de traduciéndolo.
 | `LocalizedText`, `DeepMessages`, `Locale`, `Address`, `OpeningHours`, `SocialLink` | En `src/content/types.ts` |
 | Nombres y ubicación de los archivos de contenido | `business.ts`, `es.ts`, `en.ts`, `services.ts`, `testimonials.ts`, `gallery.ts`, `types.ts` |
 | `useTranslations`, `lt`, `localeHome`, `localeTag`, `locales`, `defaultLocale` | Mismas firmas en `src/i18n.ts` |
-| `Icon.astro`, `SectionHeading.astro`, `MapEmbed.astro`, `WhatsAppButton.astro`, `MobileCTABar.astro` | Misma API; `SectionHeading` agrega `level` |
+| `Icon.astro`, `MapEmbed.astro`, `WhatsAppButton.astro`, `MobileCTABar.astro` | Misma API |
+| `SectionHeading.astro` | **Misma API (más `level`), maquetación distinta a propósito.** Se portan los arreglos de lógica, no el marcado — ver "Lo que es distinto a propósito". |
 | Scripts de `package.json`, `.gitignore`, `tsconfig.json`, `wrangler.jsonc` | Iguales |
 
 **Solo aquí** (no existe allá porque un one-page no lo necesita):
@@ -327,6 +341,25 @@ arreglo se pueda portar copiando un archivo en lugar de traduciéndolo.
 - `pages.*` (meta por página), `Exact`, `Stat`, `Service.guests`/`priceRange`, `GalleryImage.category`
 - `sitemap.xml` y `robots.txt` generados (`src/pages/`), migas de pan, filtro de galería
 - `src/format.ts`
+
+**Lo que es distinto a propósito** (no se porta de un lado al otro):
+
+Los dos repos comparten convenciones de código, pero **no deben verse igual**:
+son dos sitios de ejemplo públicos y un cliente que mire los dos tiene que ver
+dos diseños, no el mismo con otra paleta. La diferencia no puede vivir solo en
+`theme.css`, porque esos valores son justamente lo primero que se cambia al
+arrancar un cliente. Vive en la composición:
+
+| Pieza | Aquí | En el one-page |
+| --- | --- | --- |
+| Hero | **Partido**: texto sobre crema en la mitad izquierda, foto a sangre en la derecha, sin velo. Las cifras salen a una franja propia debajo. | Foto a sangre con velo degradado y todo el texto encima. |
+| `SectionHeading` | Filete de 1px que cruza el ancho y número de sección **colgado en una columna lateral**. | Número inline dentro del kicker, sin filete. |
+| Galería | Recortes verticales **4:5**, pie de foto debajo de la imagen sobre un filete, y en el inicio la columna del medio desplazada hacia abajo. | Rejilla 4:3 con el pie en blanco sobre un degradado encima de la foto. |
+| Servicios | Fila tipo carta de restaurante (`.menu-row`). | Rejilla de tarjetas con ícono. |
+| Tipografía | Display grotesca + cuerpo serif. | Display serif + cuerpo sans. |
+
+Si arreglas un bug en una de estas piezas, pórtalo **traduciéndolo**, no
+copiando el archivo.
 
 **Lo que hay que portar a mano cuando se arregla algo:**
 
