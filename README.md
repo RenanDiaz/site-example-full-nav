@@ -94,6 +94,10 @@ Todo el contenido vive en `src/content/` y la identidad visual en
    de buena resolución (≥1200 px de ancho). **En un negocio visual, esto no es
    opcional: con placeholders el sitio no vende.**
 
+   Si no hay fotos del cliente todavía, `docs/prompts-de-imagenes.md` trae **un
+   prompt por imagen** —las 26— alineado a esta paleta, con las notas de
+   encuadre de cada una. Sirve igual como brief para el fotógrafo.
+
    > **Las dos que se recortan en dos direcciones.** La foto del hero ocupa la
    > mitad derecha a sangre (casi cuadrada) en escritorio y una franja 2:1 en
    > móvil, así que el motivo tiene que aguantar los dos recortes: deja aire
