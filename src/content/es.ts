@@ -222,6 +222,13 @@ export const es = {
         },
       },
     },
+    reviews: {
+      kicker: 'Opiniones',
+      number: '06',
+      title: 'Lo que dicen quienes ya nos contrataron',
+      intro:
+        'Seis opiniones completas, sin editar: novias, coordinadores de eventos, mamás de quinceañera y clientes de catering para llevar.',
+    },
     cta: {
       title: 'La degustación es gratis y es con la chef',
       text:

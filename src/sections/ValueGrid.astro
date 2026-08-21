@@ -1,0 +1,83 @@
+---
+/**
+ * Rejilla de puntos con ícono, título y descripción. La usan "Qué nos
+ * distingue" y "Licencias y certificaciones" en Nosotros, con distinto fondo y
+ * distinto número de columnas.
+ */
+import Icon from '../components/Icon.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import type { IconName } from '../content/types';
+
+export interface ValueItem {
+  icon: IconName;
+  title: string;
+  description: string;
+}
+
+interface Props {
+  number: string;
+  kicker: string;
+  title: string;
+  intro?: string;
+  items: readonly ValueItem[];
+  alt?: boolean;
+  onDark?: boolean;
+  /** Tarjetas con borde (para las credenciales) o texto suelto. */
+  boxed?: boolean;
+}
+
+const { number, kicker, title, intro, items, alt = false, onDark = false, boxed = false } =
+  Astro.props;
+---
+
+<section class:list={['py-section', onDark ? 'bg-primary' : alt && 'bg-surface-alt']}>
+  <div class="mx-auto max-w-6xl px-gutter">
+    <SectionHeading
+      number={number}
+      kicker={kicker}
+      title={title}
+      intro={intro}
+      onDark={onDark}
+    />
+
+    <ul class="mt-12 grid gap-6 sm:grid-cols-2">
+      {
+        items.map((item) => (
+          <li
+            class:list={[
+              boxed && 'rounded-card border p-6 sm:p-7',
+              boxed && (onDark ? 'border-surface-alt/20 bg-primary-strong/40' : 'border-border bg-surface'),
+            ]}
+          >
+            <span
+              class:list={[
+                'grid size-11 place-items-center rounded-pill border',
+                onDark
+                  ? 'border-accent-soft/45 text-accent-soft'
+                  : 'border-accent/50 text-accent-strong',
+              ]}
+            >
+              <Icon name={item.icon} size={21} />
+            </span>
+            <h3
+              class:list={[
+                'mt-4 font-display text-subheading',
+                onDark ? 'text-surface' : 'text-primary',
+              ]}
+            >
+              {item.title}
+            </h3>
+            <p
+              class:list={[
+                'mt-2.5 leading-relaxed',
+                onDark ? 'text-surface-alt/80' : 'text-text-muted',
+              ]}
+            >
+              {item.description}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

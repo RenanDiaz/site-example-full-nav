@@ -220,6 +220,13 @@ export const en: Messages = {
         },
       },
     },
+    reviews: {
+      kicker: 'Reviews',
+      number: '06',
+      title: 'What the people who hired us say',
+      intro:
+        'Six full reviews, unedited: brides, event coordinators, quinceañera mothers and drop-off catering clients.',
+    },
     cta: {
       title: 'The tasting is free and it is with the chef',
       text:
